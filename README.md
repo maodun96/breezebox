@@ -4,7 +4,7 @@
 
 基于 `ESP32-WROOM-32E-N4` 的本地 12V PWM 风扇控制器，支持多点自动温控曲线、自动风扇校准、外置蓝牙温湿度传感器直连、机身 0.91 寸 OLED + 五向摇杆、内置离线网页、Home Assistant 原生接入以及 iOS / Android 配套 App。无需云端，无需账号，DIY 复刻成本约 **30 元**。
 
-当前发布固件版本：**`v1.4.0`**
+当前发布固件版本：**`v1.5.0`**
 
 ---
 
@@ -71,7 +71,7 @@
 
 **BreezeBox** is a local 12V PWM fan controller built around `ESP32-WROOM-32E-N4` and ESPHome. It supports multi-point automatic temperature curves, automatic fan calibration, target RPM control, direct BLE polling for external `LYWSD03MMC` temperature/humidity sensors, an onboard 0.91" OLED with a 5-way joystick, a built-in offline web UI, native Home Assistant integration, and companion iOS / Android apps. No cloud or account required.
 
-Latest firmware release: **`v1.4.0`**
+Latest firmware release: **`v1.5.0`**
 
 ### Quick Links
 

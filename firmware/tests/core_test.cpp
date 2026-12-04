@@ -239,6 +239,38 @@ static void ui_integration(){
   ui.poll(host,33000,false,false,false,false,false);assert(ui.hold_ticks==0);
   ui.poll(host,63000,false,false,false,false,false);assert(!host.screen);
 }
+static void bthome_packets() {
+  BleSample sample;
+  auto parse = [&](std::initializer_list<uint8_t> bytes, uint16_t uuid = 0xFCD2) {
+    return parse_bthome(uuid, bytes.begin(), bytes.size(), sample);
+  };
+  assert(parse({0x40,0x00,9,0x01,87,0x02,0x18,0xfc,0x03,0xbf,0x13,0x0c,0x28,0x0a}));
+  assert(sample.temperature == -10 && near(sample.humidity,50.55f) && sample.pct == 87 && sample.mv == 2600);
+  assert(parse({0x44,0x2e,100,0x2f,7,0x45,0x70,0xfe,0x4a,28,0}));
+  assert(sample.temperature == -40 && sample.humidity == 100 && sample.mv == 2800 && sample.pct == 50);
+  assert(parse({0x40,0x01,0,0x02,0x34,0x21,0x2e,0}));
+  assert(sample.temperature == 85 && sample.humidity == 0 && sample.mv == -1 && sample.pct == 0);
+  assert(parse({0x40,0x02,0,0,0x2e,50,0xfc,0x01,10}) && sample.mv == -1 && sample.pct == -1);
+  assert(parse({0x40,0x01,255,0x02,0,0,0x2e,50,0x4a,0xff,0xff}) && sample.mv == 6553500 && sample.pct == 100);
+  assert(parse({0x40,0x02,0,0,0x04,0xff,0xff,0xff,0x3b,1,3,5,0x3e,2,3,4,5,
+                0x53,0,0x54,3,0xff,0xff,0xff,0x2e,67}));
+  assert(!parse({}) && !parse({0x40}) && !parse({0x41,0x02,0,0,0x2e,9}));
+  assert(!parse({0x20,0x02,0,0,0x2e,9}) && !parse({0x40,0x02,0,0,0x2e,9},0xfe95));
+  assert(!parse({0x40,0x3a,1}) && !parse({0x40,0x0c,1,2}) && !parse({0x40,0x02,0,0}));
+  assert(!parse({0x40,0x2e,8}) && !parse({0x40,0x02,0,0,0xff,0x2e,9}));
+  assert(!parse({0x40,0x02,0,0,0x2e,101}) && !parse({0x40,0x02,0x35,0x21,0x2e,50}));
+  assert(!parse({0x40,0x02,0,0,0x2e,50,0x0c,1}) && !parse({0x40,0x02,0,0,0x2e,50,0x54}));
+  assert(!parse({0x40,0x02,0,0,0x2e,50,0x53,2,0}));
+  // Real pvvx v5.9 alternating frames. The voltage-only one cannot refresh the sample.
+  assert(parse({0x40,0x00,0x0e,0x01,0x5d,0x02,0xf9,0x08,0x03,0x97,0x1c}));
+  assert(near(sample.temperature,22.97f) && near(sample.humidity,73.19f) && sample.pct == 93 && sample.mv == -1);
+  assert(!parse({0x40,0x00,0x0e,0x0c,0x83,0x0b,0x10,0,0x11,1}));
+  assert(sample.pct == 93 && sample.mv == -1);
+  for (auto [mv,pct] : {std::pair{2000,0}, {2500,0}, {2600,10}, {2700,20}, {2750,35},
+                         {2800,50}, {2850,65}, {2900,80}, {2950,90}, {3000,100}, {3300,100}})
+    assert(cr2032_percent(mv) == pct);
+}
+
 static void external_sensor() {
   ControllerCore c;
   assert(valid_settings(c.settings) && !c.external() && !c.settings.ext_sensor.bound);
@@ -247,19 +279,18 @@ static void external_sensor() {
   auto &cfg = c.settings.ext_sensor;
   cfg.bound = true;
   std::copy_n("A4:C1:38:46:6B:6F",18,cfg.mac.begin());
-  std::copy_n("lywsd03mmc",11,cfg.driver.begin());
+  std::copy_n("bthome",7,cfg.driver.begin());
   assert(valid_settings(c.settings));
   cfg.mac[0]='a'; assert(!valid_settings(c.settings)); cfg.mac[0]='A';
-  cfg.driver[0]='x'; assert(!valid_settings(c.settings)); cfg.driver[0]='l';
-  auto *driver = driver_for(cfg.driver.data());
-  uint8_t advert[]={0,0,0x5b,0x05};
-  assert(driver->match_adv("",0xfe95,advert,4));
-  advert[2]=0; assert(!driver->match_adv("",0xfe95,advert,4));
-  assert(driver->match_adv("LYWSD03MMC",0,nullptr,0));
-  uint8_t data[]={0x18,0xfc,68,0xe9,0x0b}; BleSample reading{};
-  assert(driver->parse_payload(data,5,reading) && reading.temperature==-10 && reading.mv==3049);
-  assert(!driver->parse_payload(data,4,reading));
-  data[2]=101; assert(!driver->parse_payload(data,5,reading));
+  Settings old = c.settings;
+  old.cal.valid = true; old.cal.rpm[10] = old.cal.rpm_dense[50] = 2400;
+  old.points[0] = {25,8}; old.manual = 57; old.enabled = true; old.ext_handle = 37;
+  std::copy_n("lywsd03mmc",11,old.ext_sensor.driver.begin());
+  assert(!valid_settings(old) && migrate_ext_binding(old) && valid_settings(old));
+  assert(old.sensor_source == SensorSource::INTERNAL && !old.ext_sensor.bound && !old.ext_handle);
+  assert(old.cal.valid && old.cal.rpm[10] == 2400 && old.cal.rpm_dense[50] == 2400);
+  assert(old.points[0].temp == 25 && old.points[0].value == 8 && old.enabled && old.manual == 57);
+  assert(!migrate_ext_binding(old) && !migrate_ext_binding(c.settings));
   c.settings.enabled=c.settings.automatic=true;
   c.boot(0);c.sample_temperature(35,120000);c.sample_humidity(91);c.tick(180000);
   assert(!c.temp_fault && std::isnan(c.temperature) && std::isnan(c.humidity) && c.output==0);
@@ -277,5 +308,50 @@ static void external_sensor() {
   c.sample_external({14,11,3100},190001);assert(std::isnan(c.temperature));
   c.tick(200000);assert(c.temp_fault);c.sample_temperature(30,200001);assert(c.temp_fault);
   c.sample_temperature(31,200002);assert(!c.temp_fault);
+
+  // Each new reading restarts the 180 s safety deadline.
+  ControllerCore listening;
+  listening.settings.sensor_source = SensorSource::EXTERNAL;
+  listening.settings.ext_sensor = cfg;
+  listening.boot(0);
+  listening.sample_external({25, 67}, 1000);
+  listening.sample_external({26, 68}, 54000);
+  listening.tick(234000);
+  assert(!listening.temp_fault && listening.temperature == 26);
+  listening.tick(234001);
+  assert(listening.temp_fault);
 }
-int main(){external_sensor();ui_integration();scale_runtime();stall();rpm_open_loop();consecutive_calibrations();settling_calibration();dense_grid();calibration();custom_preset();std::cout<<"core tests passed\n";}
+static void sensor_offset() {
+  Settings s;
+  assert(valid_settings(s) && s.temp_offset == 0 && s.humidity_offset == 0);
+  s.temp_offset = -10; s.humidity_offset = 30; assert(valid_settings(s));
+  s.temp_offset = 10.01f; assert(!valid_settings(s));
+  s.temp_offset = 0.15f; assert(!valid_settings(s));
+  s.temp_offset = NAN; assert(!valid_settings(s));
+  s.temp_offset = 0; s.humidity_offset = 30.01f; assert(!valid_settings(s));
+  s.humidity_offset = 0.5f; assert(!valid_settings(s));
+  assert(!std::signbit(normalized_offset(-0.0f, 10)));
+  assert(near(normalized_offset(1.20001f, 10), 1.2f));
+  ControllerCore c; c.boot(0); c.settings.temp_offset = -2; c.settings.humidity_offset = 5;
+  assert(!c.raw_fresh(0)); c.sample_temperature(28.5f, 100); c.sample_humidity(98);
+  assert(near(c.temperature, 26.5f) && c.humidity == 100 && c.raw_humidity == 98);
+  c.settings.humidity_offset = -30; c.sample_humidity(4); assert(c.humidity == 0);
+  c.settings.temp_offset = 1; c.apply_offsets(10100); assert(c.raw_fresh(10100) && near(c.temperature, 29.5f));
+  c.apply_offsets(10101); assert(!c.raw_fresh(10101) && std::isnan(c.temperature) && std::isnan(c.humidity));
+  c.sample_temperature(32, 11000); c.sample_humidity(60); c.settings.enabled = true; c.settings.automatic = true;
+  c.tick(11000); assert(near(c.target, curve(c.settings, 33)));
+  c.settings.sensor_source = SensorSource::EXTERNAL; c.reset_temperature(12000); c.sample_external({20, 40}, 12001);
+  c.sample_temperature(40, 12002); c.sample_humidity(70); c.apply_offsets(12002);
+  assert(c.temperature == 20 && c.humidity == 40 && c.raw_temperature == 40 && c.raw_humidity == 70);
+  c.sample_temperature(NAN, 12003); c.sample_humidity(NAN);
+  assert(c.temperature == 20 && c.humidity == 40 && std::isnan(c.raw_temperature) && std::isnan(c.raw_humidity));
+  c.settings.sensor_source = SensorSource::INTERNAL; c.reset_temperature(13000);
+  c.sample_temperature(30, 13001); c.sample_humidity(55); assert(c.temperature == 31 && c.humidity == 25);
+  c.tick(23001); assert(c.temp_fault && std::isnan(c.temperature));
+  c.sample_temperature(30, 23002); assert(c.temp_fault); c.sample_temperature(30, 23003); assert(!c.temp_fault);
+  c.settings.temp_offset = -3; c.settings.humidity_offset = 4;
+  assert(c.start_calibration(24000)); c.cancel();
+  assert(c.settings.temp_offset == -3 && c.settings.humidity_offset == 4);
+  ControllerCore wrap; wrap.sample_temperature(1, UINT32_MAX - 100); assert(wrap.raw_fresh(50));
+}
+int main(){sensor_offset();bthome_packets();external_sensor();ui_integration();scale_runtime();stall();rpm_open_loop();consecutive_calibrations();settling_calibration();dense_grid();calibration();custom_preset();std::cout<<"core tests passed\n";}

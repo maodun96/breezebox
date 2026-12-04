@@ -1,4 +1,4 @@
-<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>智能风扇控制器</title>
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><link rel="icon" href="data:,"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>智能风扇控制器</title>
 <script>try{var m=localStorage.fanTheme||'system';document.documentElement.dataset.theme=m=='system'?(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'):m}catch(e){}</script>
 <style>
 *{box-sizing:border-box;margin:0;padding:0}[hidden]{display:none!important}
@@ -86,6 +86,7 @@ button:disabled{cursor:default;opacity:.4}
 .ext-tag{display:inline-flex;align-items:center;padding:2px 7px;border-radius:999px;font-size:11px;font-weight:700;line-height:1.3;color:var(--accent);background:var(--accent-soft);margin-left:5px;vertical-align:middle}
 .ext-h{font-size:12px;font-weight:600;color:var(--muted);margin:14px 4px 8px;letter-spacing:.04em}
 .ext-card{border-radius:18px;background:var(--surface);overflow:hidden}
+.offset-row{display:flex;align-items:center;gap:8px;padding:12px 14px}.offset-label{flex:1;min-width:0}.offset-label b,.offset-label small{display:block}.offset-label small{color:var(--muted);font-size:12px;margin-top:4px}.offset-step{display:flex;align-items:center;gap:6px;flex:none}.offset-step button{width:36px;height:36px;border-radius:10px;background:var(--surface2);font-size:22px;touch-action:manipulation;user-select:none}.offset-step output{min-width:65px;text-align:center;font-weight:700;font-size:14px}.offset-preview{padding:12px 14px}.offset-preview span{display:block;color:var(--muted);font-size:13px;margin-top:4px}.offset-group{margin:18px 0 8px;font-size:13px;color:var(--muted);font-weight:600}
 .ext-card .row{min-height:48px;padding:8px 14px}
 .ext-card .row+.row::before{left:14px}
 .ext-pair{padding:7px 14px;border-radius:999px;background:var(--accent-soft);color:var(--accent);font-size:13px;font-weight:600;flex:none;white-space:nowrap}
@@ -296,16 +297,16 @@ async function request(payload){
    if(payload?.op?.startsWith('ext_')){
      const text=await response.text().catch(()=>'');
      let body={};
-     if(response.status===400&&text.length<=65536){try{const parsed=JSON.parse(text);if(parsed&&typeof parsed==='object')body=parsed;}catch{}}
+     if(response.status===400&&new TextEncoder().encode(text).length<=65536){try{const parsed=JSON.parse(text);if(parsed&&typeof parsed==='object')body=parsed;}catch{}}
      throw Object.assign(Error(),{extError:extError(body,response.status)});
    }
-   throw Error(t('rejected'));
+   throw Object.assign(Error(t('rejected')),{status:response.status});
  }return await response.json();
 }
 function send(payload,onSuccess){
  if(resetRequested)return Promise.resolve(false);
  const epoch=++commandEpoch,isCurve=payload.op==='config'&&!!payload.config?.points;commandsPending++;paint();
- const operation=commandQueue.then(async()=>{try{const next=await request(payload);const ok=onSuccess?onSuccess(next)!==false:true;if(epoch===commandEpoch){render(next);if(ok&&!payload.op?.startsWith('ext_'))toast(t('saved'));}return ok;}catch(e){if(epoch===commandEpoch){if(state)render(state);if(payload.op?.startsWith('ext_')){extUI.error=e.extError||'network';paint()}else if(!isCurve)toast(e.message,true);}return false;}finally{commandsPending--;paint();}});
+ const operation=commandQueue.then(async()=>{try{const next=await request(payload);const ok=onSuccess?onSuccess(next)!==false:true;if(epoch===commandEpoch){render(next);if(ok&&!payload.op?.startsWith('ext_')&&payload.op!=='sensor_offset')toast(t('saved'));}return ok;}catch(e){if(epoch===commandEpoch){if(state)render(state);if(payload.op?.startsWith('ext_')){extUI.error=e.extError||'network';paint()}else if(payload.op==='sensor_offset'){offsetUI.error=e.status===400?'busy':'network';paint()}else if(!isCurve)toast(e.message,true);}return false;}finally{commandsPending--;paint();}});
  commandQueue=operation;return operation;
 }
 function syncManual(s){if(manualDirty)return;manual.unit=s.config.manual_unit;manual.value=s.config.manual;}
@@ -444,6 +445,7 @@ function render(s){
   else return;
  }
  const previousLang=lang,previousCal=JSON.stringify(state?.config.cal);
+ if(typeof dl!=='undefined'&&dl?.offset&&offsetSupported(s)&&!offsetDirty()&&!offsetUI.saving){offsetUI.temp=Math.round(s.config.temp_offset*10);offsetUI.hum=Math.round(s.config.humidity_offset)}
  state=s;online=true;lang=s.config.english?'en':'zh';
  if(previousLang!==lang)translate();
  if(rebooting&&(rebooting.sawOffline||Date.now()-rebooting.at>45000)){const done=rebooting.done;rebooting=null;if(done)toast(t(done)+(done==='unconfirmed'&&state.version?' '+t('version')+': '+state.version:''),done==='unconfirmed');}
@@ -466,6 +468,7 @@ function paint(){
  if(!state)return;
  if(ui.tab==='run')renderRun();else if(ui.tab==='curve')renderCurve();else if(ui.tab==='cal')renderCal();else renderAbout();
  if(dl?.external){if(state.ext_status?.supported!==true)closeDlg(true);else renderExt();}
+ if(dl?.offset){if(!offsetSupported(state))closeDlg(true);else renderOffset();}
  if(c.automatic&&!c.cal.valid&&!c.prompt_seen&&!state.calibrating&&!promptDismissed&&!dl&&online)firstPrompt(false);
 }
 function bn(k,i,b,s,btn){return `<div class="banner ${k}">${ic(i,22)}<div class="bn-main"><b>${b}</b>${s?`<span>${s}</span>`:''}</div>${btn||''}</div>`}
@@ -540,7 +543,7 @@ function renderRun(){const c=state.config,on=live();
   :`<button class="auto-card" data-a="go" data-v="curve">${spark(76,44)}<div class="ac-t"><b>${t('autoRun')}</b><span>${autoLine()}</span></div>${ic('chevR',18)}</button>`);
  {const q=c.points;$('peekSub').textContent=`${q.length} ${t('nodes')} · ${q[0][0]}–${q.at(-1)[0]}°C → ${Math.round(q[0][1])}–${Math.round(q.at(-1)[1])}%`}if(!graphDrag)drawCurve($('peek'),c.points,0);
  const r=(i,k,v,a,x)=>`<button class="row" data-a="${a}" ${x||''}><span class="ri">${ic(i,17)}</span><span class="rt">${t(k)}</span><span class="rv">${v}</span><span class="chev">${ic('chevR',16)}</span></button>`;
- setH($('sumRows'),r('target','tCal',state.calibrating?`${t('calibrating')} ${Math.round(state.progress)}%`:valid()?`${t('calibrated')} · ${t('max')} ${fmt(displayCalRpm(cal().rpm[10],true))} RPM`:`<span style="color:var(--warn)">${t('notCal')}</span>`,'go','data-v="cal"')+extRow()+r('wifi','network',on&&state.ssid?`${esc(state.ssid)}${Number.isFinite(state.rssi)?' · '+bars(state.rssi):''}`:'—','go','data-v="about"')+r('zap','power',t(['restore','off','autoPower'][c.power]||'restore'),'powerDlg'))}
+ setH($('sumRows'),r('target','tCal',state.calibrating?`${t('calibrating')} ${Math.round(state.progress)}%`:valid()?`${t('calibrated')} · ${t('max')} ${fmt(displayCalRpm(cal().rpm[10],true))} RPM`:`<span style="color:var(--warn)">${t('notCal')}</span>`,'go','data-v="cal"')+extRow()+offsetRow()+r('wifi','network',on&&state.ssid?`${esc(state.ssid)}${Number.isFinite(state.rssi)?' · '+bars(state.rssi):''}`:'—','go','data-v="about"')+r('zap','power',t(['restore','off','autoPower'][c.power]||'restore'),'powerDlg'))}
 function autoLine(){if(!tempOk())return state.temp_fault?t('tempFault'):`${t('tempNow')} —`;const c=state.config,tp=Math.round(state.temperature),p=curveAt(c.points,state.temperature);return `${t('tempNow')} ${tp}°C → ${t('speedNow')} ${Math.round(p)}%`+(valid()&&p>0?` · ${fmt(displayCalRpm(rpmFor(p)))} RPM`:'')}
 function spark(w,h){const c=state.config.points,X=x=>4+x/50*(w-8),Y=o=>4+(1-o/100)*(h-8),pts=[[X(0),Y(c[0][1])],...c.map(p=>[X(p[0]),Y(p[1])]),[X(50),Y(c.at(-1)[1])]],tv=tempOk()?state.temperature:null;
  return `<svg class="spark mb" width="${w}" height="${h}" viewBox="0 0 ${w} ${h}"><path d="M${pts.map(p=>p.map(v=>v.toFixed(1)).join(',')).join(' L')}" fill="none" style="stroke:var(--accent)" stroke-width="2" stroke-linejoin="round"/>${tv!=null?`<circle cx="${X(clamp(tv,0,50))}" cy="${Y(curveAt(c,tv))}" r="3.5" style="fill:var(--warm)"/>`:''}</svg>`}
@@ -608,7 +611,7 @@ function drawCal(){const svg=$('calChart');if(!svg)return;const w=Math.round(svg
 function renderAbout(){const c=state.config,on=live(),busy=!on||state.calibrating,s=state;
  const row=(a,i,k,v,o={})=>`<button class="row${o.danger?' danger':''}" data-a="${a}" ${o.dis?'disabled':''}><span class="ri">${ic(i,17)}</span><span class="rt">${t(k)}</span>${v!=null?`<span class="rv">${v}</span>`:''}${o.danger?'':`<span class="chev">${ic('chevR',16)}</span>`}</button>`;
  const kv=(k,v)=>`<div class="row kv"><span class="rt">${t(k)}</span><span class="rv">${v}</span></div>`,P=v=>on?(v?esc(v):t('pending')):'—';
- setH($('aboutA'),`<div class="grp-lbl">${t('gDevice')}</div><div class="card grp">${row('rename','pencil','deviceName',esc(s.name||'PWM 风扇'),{dis:busy})}${row('langDlg','globe','language',c.english?'English':'中文',{dis:busy})}${row('powerDlg','zap','power',t(['restore','off','autoPower'][c.power]||'restore'),{dis:busy})}${row('themeDlg','moon','appearance',t(theme))}${extRow()}</div>
+ setH($('aboutA'),`<div class="grp-lbl">${t('gDevice')}</div><div class="card grp">${row('rename','pencil','deviceName',esc(s.name||'PWM 风扇'),{dis:busy})}${row('langDlg','globe','language',c.english?'English':'中文',{dis:busy})}${row('powerDlg','zap','power',t(['restore','off','autoPower'][c.power]||'restore'),{dis:busy})}${row('themeDlg','moon','appearance',t(theme))}<button class="row" data-a="go" data-v="cal"><span class="ri">${ic('target',17)}</span><span class="rt">${t('tCal')}</span><span class="chev">${ic('chevR',16)}</span></button>${extRow()}${offsetRow()}</div>
  <div class="grp-lbl">${t('gFw')}</div><div class="card grp"><div class="row"><span class="ri">${ic('download',17)}</span><span class="rt">${t('version')}</span><span class="rv">${esc(s.version)}</span></div>${row('ota','refresh','update',null,{dis:busy})}</div>
  <div class="card grp">${row('reset','rotate','factoryReset',null,{danger:1,dis:busy})}</div><p class="note" style="margin:-6px 8px 0">${t('resetHelp')}</p>${resetNote?`<p class="note" id="resetStatus" role="status" style="margin:-6px 8px 0;color:var(--warn)">${t(resetNote)}</p>`:''}`);
  setH($('aboutB'),`<div class="grp-lbl">${t('network')}</div><div class="card grp">${kv('wifiState',on?`<i class="dot${s.wifi?'':' off'}"></i>${t(s.wifi?'online':'disconnected')}`:'—')}${kv('ssid',P(s.ssid))}${kv('ip',P(s.ip))}${kv('wifiSignal',on&&Number.isFinite(s.rssi)?`${bars(s.rssi)}${s.rssi} dBm · ${t(s.rssi>=-60?'strong':s.rssi>=-72?'fair':'weak')}`:'—')}${kv('gateway',P(s.gateway))}${kv('mac',P(s.mac))}${kv('ap',on?t(s.ap_active?'apOn':'apOff'):'—')}</div><p class="note" style="margin:-6px 8px 0">${t('networkHelp')}</p>
@@ -643,12 +646,11 @@ const busyGuard=()=>{if(!live()){toast(t('offline'),true);return true}if(state.c
 const X=(zh,en)=>lang==='en'?en:zh;
 const normMac=s=>typeof s==='string'?s.trim().toUpperCase():'';
 const nonBlank=s=>typeof s==='string'&&s.trim()?s.trim():'';
-const extBindCodes=new Set(['timeout','connect_failed','unsupported','ble_busy','save_failed']);
+const extBindCodes=new Set(['timeout','unsupported','ble_busy','save_failed']);
 const extErrors={
- timeout:['连接超时，请将传感器靠近控制器后重试','Connection timed out. Move the sensor closer and try again.'],
- connect_failed:['蓝牙连接失败，请确认手机米家 App 未停留在温湿度计页面','Connection failed. Close the sensor page in Mi Home and try again.'],
+ timeout:['未收到温湿度广播，请确认已开启 BTHome v2 明文广播，并靠近控制器重试','No readings received. Enable unencrypted BTHome v2 broadcasts and move the sensor closer.'],
  unsupported:['无法读取温湿度数据，该设备型号或固件暂不支持','Could not read data. This sensor model or firmware is not supported.'],
- ble_busy:['控制器正在蓝牙配网，请稍后再试','Bluetooth provisioning is active. Try again later.'],
+ ble_busy:['控制器蓝牙正忙，请稍后再试','Bluetooth is busy. Try again later.'],
  save_failed:['设备保存配置失败，请重试','Failed to save settings on the controller. Try again.'],
  busy:['设备忙或当前无法操作，请稍后再试','The controller is busy or unavailable right now. Try again later.'],
  network:['请检查设备连接','Check the device connection.']
@@ -658,12 +660,62 @@ function extError(body,status){
  const code=body?.ext_status?.bind_error;
  return extBindCodes.has(code)?code:body?.error==='ble_busy'?'ble_busy':'busy';
 }
-const extUI={expand:false,empty:false,target:'',error:'',participated:false,observedScan:false,stoppedByThisClient:false,prevScanning:false,prevBinding:false,bindPending:false,scanId:0};
+const offsetUI={temp:0,hum:0,saving:false,error:''};
+const offsetHold={timer:null,interval:null,button:null,pointerId:null,suppress:false};
+const offsetSupported=s=>Number.isFinite(s?.config?.temp_offset)&&Number.isFinite(s?.config?.humidity_offset);
+const offsetSaved=()=>[Math.round(state.config.temp_offset*10),Math.round(state.config.humidity_offset)];
+const offsetDirty=()=>{const [a,b]=offsetSaved();return offsetUI.temp!==a||offsetUI.hum!==b};
+const offsetTitle=()=>X('温湿度偏移校准','Sensor offset');
+const offsetFormat=(n,temp)=>`${n>0?'+':''}${temp?(n/10).toFixed(1):n}${temp?'°C':'%'}`;
+function offsetRow(){
+ if(!offsetSupported(state))return '';
+ const [a,b]=offsetSaved(),value=!live()?'':a||b?[a?offsetFormat(a,true):'',b?offsetFormat(b,false):''].filter(Boolean).join(' / '):X('默认','Default');
+ return `<button class="row" data-a="offsetDlg" ${live()?'':'disabled'}><span class="ri">${ic('sliders',17)}</span><span class="rt">${offsetTitle()}</span><span class="rv">${value}</span><span class="chev">${ic('chevR',16)}</span></button>`;
+}
+function stopOffsetHold(){clearTimeout(offsetHold.timer);clearInterval(offsetHold.interval);offsetHold.timer=offsetHold.interval=null;offsetHold.button=null}
+function openOffset(){
+ if(!live()||!offsetSupported(state))return;
+ [offsetUI.temp,offsetUI.hum]=offsetSaved();offsetUI.error='';offsetUI.saving=false;
+ const row=(key,title,range)=>`<div class="offset-row"><div class="offset-label"><b>${title}</b><small>${range}</small></div><div class="offset-step"><button data-a="offsetStep" data-key="${key}" data-dir="-1" aria-label="${title} −">−</button><output id="offset-${key}"></output><button data-a="offsetStep" data-key="${key}" data-dir="1" aria-label="${title} +">+</button></div></div>`;
+ dlg({offset:true,title:offsetTitle(),onClose:()=>{stopOffsetHold();offsetHold.pointerId=null;offsetHold.suppress=false},body:`<div id="offsetCal" class="banner info" hidden></div><div id="offsetExt" class="banner info" hidden></div><div class="offset-group">${X('内置传感器读数','Built-in sensor readings')}</div><div class="ext-card"><div class="offset-preview"><b>${X('温度','Temperature')}</b><span id="offsetRawTemp"></span></div><div class="offset-preview"><b>${X('湿度','Humidity')}</b><span id="offsetRawHum"></span></div></div><div class="offset-group">${X('偏移量设置','Offset settings')}</div><div class="ext-card">${row('temp',X('温度偏移','Temperature offset'),X('范围 -10.0 ~ +10.0°C，步长 0.1°C','Range -10.0 to +10.0°C, step 0.1°C'))}${row('hum',X('湿度偏移','Humidity offset'),X('范围 -30% ~ +30%，步长 1%','Range -30% to +30%, step 1%'))}</div><p id="offsetError" role="alert" style="color:var(--danger)"></p><button class="btn" id="offsetSave" data-a="offsetSave"></button><button class="btn ghost" id="offsetReset" data-a="offsetReset">${X('恢复默认','Reset to default')}</button><p class="note">${X('偏移量会直接加减在主板内置传感器的读数上，并同时作用于主页显示、OLED 屏幕、自动温控曲线和 Home Assistant。不影响外置蓝牙传感器，恢复出厂设置时清零。','Offsets are added directly to the built-in sensor readings and apply to the home screen, OLED display, auto curve, and Home Assistant. External BLE sensors are unaffected. Factory reset clears offsets.')}</p>`});renderOffset();
+}
+function renderOffset(){
+ const lock=!live()||offsetUI.saving||state.calibrating,[a,b]=offsetSaved();
+ if(lock)stopOffsetHold();
+ const cal=$('offsetCal'),ext=$('offsetExt');cal.hidden=!state.calibrating;cal.textContent=X('风扇校准中，暂不可修改偏移','Cannot change offsets during fan calibration.');ext.hidden=!(state.ext_status?.supported===true&&state.config.sensor_source===1);ext.textContent=X('当前正在使用外置传感器，以下偏移仅对主板内置传感器生效。','Using external sensor. These offsets apply only to the built-in sensor.');
+ $('offset-temp').textContent=offsetFormat(offsetUI.temp,true);$('offset-hum').textContent=offsetFormat(offsetUI.hum,false);
+ const rt=state.raw_temperature,rh=state.raw_humidity;
+ $('offsetRawTemp').textContent=Number.isFinite(rt)?X(`原始 ${rt.toFixed(1)}°C → 校准后 ${(rt+offsetUI.temp/10).toFixed(1)}°C`,`Raw ${rt.toFixed(1)}°C → Adjusted ${(rt+offsetUI.temp/10).toFixed(1)}°C`):'--';
+ $('offsetRawHum').textContent=Number.isFinite(rh)?X(`原始 ${Math.floor(rh+.5)}% → 校准后 ${Math.floor(clamp(rh+offsetUI.hum,0,100)+.5)}%`,`Raw ${Math.floor(rh+.5)}% → Adjusted ${Math.floor(clamp(rh+offsetUI.hum,0,100)+.5)}%`):'--';
+ $('dlgB').querySelectorAll('[data-a="offsetStep"]').forEach(e=>{const n=offsetUI[e.dataset.key],limit=e.dataset.key==='temp'?100:30;e.disabled=lock||(+e.dataset.dir<0?n<=-limit:n>=limit)});
+ $('offsetSave').disabled=lock||!offsetDirty();$('offsetSave').textContent=offsetUI.saving?X('保存中…','Saving…'):X('保存','Save');$('offsetReset').disabled=lock||!(a||b||offsetUI.temp||offsetUI.hum);
+ $('offsetError').textContent=offsetUI.error==='busy'?X('设备忙或当前无法保存，请稍后再试','The controller is busy or could not save. Try again later.'):offsetUI.error?X('请检查设备连接','Check the device connection.'):'';
+}
+function offsetStep(key,dir){
+ if(!dl?.offset||!live()||offsetUI.saving||state.calibrating)return false;
+ const limit=key==='temp'?100:30,old=offsetUI[key];offsetUI[key]=clamp(old+dir,-limit,limit);offsetUI.error='';renderOffset();return offsetUI[key]!==old&&Math.abs(offsetUI[key])<limit;
+}
+async function saveOffset(reset){
+ if(!dl?.offset||!live()||offsetUI.saving||state.calibrating)return;
+ stopOffsetHold();offsetUI.error='';const [a,b]=offsetSaved();
+ if(reset){offsetUI.temp=0;offsetUI.hum=0;if(!a&&!b){renderOffset();return}}
+ else if(!offsetDirty())return;
+ offsetUI.saving=true;renderOffset();const ok=await send({op:'sensor_offset',temp_offset:offsetUI.temp/10,humidity_offset:offsetUI.hum});offsetUI.saving=false;
+ if(ok){[offsetUI.temp,offsetUI.hum]=offsetSaved();offsetUI.error='';toast(reset?X('已恢复默认偏移','Sensor offset reset'):X('已保存温湿度偏移','Sensor offset saved'),false,2500)}
+ else if(reset)[offsetUI.temp,offsetUI.hum]=offsetSaved();
+ if(dl?.offset)renderOffset();
+}
+document.addEventListener('pointerdown',e=>{const button=e.target.closest('[data-a="offsetStep"]');if(!button||button.disabled||e.button!==0||offsetHold.pointerId!==null)return;stopOffsetHold();offsetHold.suppress=false;offsetHold.button=button;offsetHold.pointerId=e.pointerId;offsetHold.timer=setTimeout(()=>{offsetHold.suppress=true;const step=()=>{if(!offsetStep(button.dataset.key,+button.dataset.dir))stopOffsetHold()};step();if(offsetHold.button)offsetHold.interval=setInterval(step,100)},400)});
+document.addEventListener('pointermove',e=>{const button=offsetHold.button;if(!button||e.pointerId!==offsetHold.pointerId)return;const r=button.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom){offsetHold.suppress=true;stopOffsetHold()}});
+document.addEventListener('pointerout',e=>{if(offsetHold.button&&e.pointerId===offsetHold.pointerId&&!offsetHold.button.contains(e.relatedTarget)){offsetHold.suppress=true;stopOffsetHold()}});
+addEventListener('pointerup',e=>{if(e.pointerId!==offsetHold.pointerId)return;stopOffsetHold();offsetHold.pointerId=null;setTimeout(()=>offsetHold.suppress=false,0)});addEventListener('pointercancel',e=>{if(e.pointerId!==offsetHold.pointerId)return;stopOffsetHold();offsetHold.pointerId=null;offsetHold.suppress=false});addEventListener('blur',()=>{stopOffsetHold();offsetHold.pointerId=null;offsetHold.suppress=false});
+const extUI={expand:false,empty:false,target:'',error:'',participated:false,observedScan:false,stoppedByThisClient:false,prevScanning:false,prevBinding:false,bindPending:false,scanId:0,scanIDBeforeStart:0,startedScanId:0,participatedScanId:0};
 function extSend(op,fields={},onSuccess){
  extUI.error='';
  return send({op,...fields},onSuccess);
 }
-const extModel=r=>esc(nonBlank(r?.[lang==='en'?'model_en':'model_zh'])||(r?.driver==='lywsd03mmc'?X('米家温湿度计 2','Mi Sensor 2'):nonBlank(r?.name))||'--');
+const extModel=r=>esc(nonBlank(r?.[lang==='en'?'model_en':'model_zh'])||(r?.driver==='bthome'?X('BTHome 温湿度计','BTHome Sensor'):nonBlank(r?.name))||'--');
+const extBoundModel=r=>{const mac=normMac(r?.mac),match=mac&&Array.isArray(state.ext_status?.scan_results)?state.ext_status.scan_results.find(item=>normMac(item?.mac)===mac):null;return esc(nonBlank(match?.[lang==='en'?'model_en':'model_zh'])||(r?.driver==='bthome'?X('BTHome 温湿度计','BTHome Sensor'):nonBlank(r?.name))||'--')};
 const extTitle=()=>X('温度来源','Temperature source');
 const extTag=()=>state?.ext_status?.supported===true&&state.config.sensor_source===1&&state.ext_status.state!=='lost'?X('外置','Ext'):'';
 const signal=r=>r>=-65?X('强','Strong'):r>=-80?X('中','Fair'):X('弱','Weak');
@@ -671,13 +723,13 @@ const warnExt=s=>'<span style="color:var(--warn)">'+s+'</span>';
 function extRow(){
  const x=state.ext_status,c=state.config;
  if(x?.supported!==true)return '';
- const value=!live()?'':!c.sensor_source?X('内置传感器','Built-in'):x.state==='lost'?warnExt(X('外置已失联','Sensor lost')):x.battery_pct!=null&&x.battery_pct<=20?warnExt(X('电量低','Low battery')):extModel(c.ext_sensor);
+ const value=!live()?'':!c.sensor_source?X('内置传感器','Built-in'):x.state==='lost'?warnExt(X('外置已失联','Sensor lost')):x.battery_pct!=null&&x.battery_pct<=20?warnExt(X('电量低','Low battery')):extBoundModel(c.ext_sensor);
  return `<button class="row" data-a="extDlg" ${live()?'':'disabled'}><span class="ri">${ic('thermo',17)}</span><span class="rt">${extTitle()}</span><span class="rv">${value}</span><span class="chev">${ic('chevR',16)}</span></button>`;
 }
 function openExt(){
  if(!live()||state.ext_status?.supported!==true)return;
  const x=state.ext_status||{};
- Object.assign(extUI,{error:'',target:'',expand:false,empty:false,participated:false,observedScan:x.scanning===true,stoppedByThisClient:false,prevScanning:x.scanning===true,prevBinding:x.binding===true,bindPending:false,scanId:Number(x.scan_id)||0});
+ Object.assign(extUI,{error:'',target:'',expand:false,empty:false,participated:false,observedScan:x.scanning===true,stoppedByThisClient:false,prevScanning:x.scanning===true,prevBinding:x.binding===true,bindPending:false,scanId:Number(x.scan_id)||0,scanIDBeforeStart:0,startedScanId:0,participatedScanId:0});
  dlg({external:true,title:extTitle(),body:''});renderExt();
 }
 function renderExt(){
@@ -688,13 +740,17 @@ function renderExt(){
  const results=Array.isArray(x.scan_results)?x.scan_results.filter(it=>it&&typeof it==='object'&&normMac(it.mac)).map(it=>({...it,mac:normMac(it.mac)})):[];
  const scanning=x.scanning===true,binding=x.binding===true,curScanId=Number(x.scan_id)||0;
  if(scanning){
-  if(curScanId&&curScanId!==extUI.scanId){extUI.stoppedByThisClient=false;extUI.scanId=curScanId;}
-  extUI.observedScan=true;extUI.empty=false;
+  if(curScanId!==extUI.scanId){extUI.stoppedByThisClient=false;extUI.scanId=curScanId;}
+  extUI.observedScan=true;extUI.empty=false;extUI.participatedScanId=0;
  }else if(!binding&&results.length===0&&!extUI.stoppedByThisClient){
   const reason=typeof x.scan_end_reason==='string'?x.scan_end_reason:'';
-  if((reason==='completed'&&(extUI.participated||extUI.observedScan))||(!reason&&extUI.prevScanning))extUI.empty=true;
- }else if(results.length>0||binding){
-  extUI.empty=false;
+  const observed=extUI.observedScan&&curScanId===extUI.scanId;
+  const started=curScanId>0&&curScanId===extUI.startedScanId&&curScanId!==extUI.scanIDBeforeStart;
+  const completed=reason==='completed'&&(observed||started||curScanId>0&&curScanId===extUI.participatedScanId);
+  if(completed||(!reason&&extUI.prevScanning)){extUI.empty=true;extUI.participatedScanId=curScanId;}
+  else extUI.empty=false;
+ }else if(results.length>0||binding||extUI.stoppedByThisClient){
+  extUI.empty=false;extUI.participatedScanId=0;
  }
  extUI.prevScanning=scanning;
  if(!extUI.bindPending&&!binding&&(extUI.target||extUI.prevBinding)){
@@ -711,8 +767,8 @@ function renderExt(){
  const humStr=Number.isFinite(state.humidity)?String(Math.floor(state.humidity+0.5)):'--';
  const batStr=x.battery_pct==null?'--':x.battery_pct+'%';
  const weak=X('信号较弱，已 '+age+' 秒未更新','Weak signal, updated '+age+'s ago');
- const connecting=X('正在连接读取…','Connecting…'), lost=X('已失联超过 3 分钟','Disconnected for over 3 min');
- const model=r?extModel(r):X('外置蓝牙传感器','External BLE sensor');
+ const connecting=X('正在等待广播…','Waiting for broadcast…'), lost=X('已失联超过 3 分钟','Disconnected for over 3 min');
+ const model=r?extBoundModel(r):X('外置蓝牙传感器','External BLE sensor');
  const sub=!r?X('未绑定，请先在下方搜索添加','Not paired. Scan below to add one'):!external?X('已绑定 · 尾号 ','Paired · ends in ')+tail:x.state==='lost'?warnExt(lost):x.state==='connecting'?connecting:x.state==='stale'?warnExt(weak):`${tempStr}°C · ${humStr}% · ${X('电量','Battery')} ${batStr} · ${age}${X('秒前','s ago')}`;
  let html='';
  if(external&&x.state==='lost'){
@@ -721,10 +777,10 @@ function renderExt(){
  }
  html+=group(X('当前数据源','Active source'))+'<div class="opts">'+opt(X('内置传感器','Built-in sensor'),!external,'extSource',0,X('使用控制器主板上的温湿度计',"Uses the controller's onboard sensor"))+
  opt(model,external,'extSource',1,sub+(external&&low?'<br>'+warnExt(X('电池电量低，请尽快更换纽扣电池','Low battery. Replace the coin cell soon.')):''))+'</div>';
- if(binding)html+=group(X('绑定进度','Pairing'))+note(X('正在连接并验证传感器（约需 5~10 秒）…','Connecting and verifying sensor (5–10s)…'));
+ if(binding)html+=group(X('绑定进度','Pairing'))+note(X('正在等待传感器广播（最多 15 秒）…','Waiting for sensor broadcast (up to 15s)…'));
  else if(r&&!extUI.expand){
   const kv=(k,v)=>`<div class="row kv"><span class="rt">${k}</span><span class="rv">${v}</span></div>`;
-  const connection=!external?X('已暂停（使用内置中）','Paused (using built-in)'):x.state==='ok'?X('正常（每 30 秒更新）','Connected (updates every 30s)'):x.state==='lost'?warnExt(X('已失联','Disconnected')):x.state==='stale'?warnExt(X('信号较弱（已 '+age+' 秒未更新）','Weak signal ('+age+'s ago)')):connecting;
+  const connection=!external?X('已暂停（使用内置中）','Paused (using built-in)'):x.state==='ok'?X('正常（持续监听）','Receiving (continuous listening)'):x.state==='lost'?warnExt(X('已失联','Disconnected')):x.state==='stale'?warnExt(X('信号较弱（已 '+age+' 秒未更新）','Weak signal ('+age+'s ago)')):connecting;
   const battery=x.battery_pct==null?'--':x.battery_pct+'%'+(x.battery_mv==null?'':X('（',' (')+(x.battery_mv/1000).toFixed(2)+'V'+X('）',')'));
   html+=group(X('已绑定外置传感器','Paired external sensor'))+'<div class="ext-card">'+kv(X('设备型号','Model'),model)+kv(X('蓝牙地址','MAC address'),macDisplay)+kv(X('连接状态','Connection'),connection)+kv(X('电池电量','Battery'),low?warnExt(battery):battery)+kv(X('信号强度','Signal'),x.rssi==null?'--':signal(x.rssi)+X('（',' (')+x.rssi+' dBm'+X('）',')'))+'</div>'+btn('extScan',X('更换传感器','Replace sensor'))+btn('extUnbind',X('解除绑定','Unbind sensor'),'','btn danger');
  }else{
@@ -742,18 +798,22 @@ function renderExt(){
  }
  const error=extErrors[extUI.error];
  if(error)html+='<div class="ext-err">'+esc(X(...error))+'</div>';
- html+=note(X('切到外置传感器后，自动温控和主页均以外置数据为准，不再使用主板内置传感器。外置数据每 30 秒更新一次；连续 3 分钟无法读取时将报“温度失联”，自动模式会全速运行保护设备。','When using an external sensor, auto mode and the home screen ignore the onboard sensor. Readings update every 30 seconds; if lost for 3 minutes, auto mode runs at 100% for safety.'));
+ html+=note(X('切到外置传感器后，自动温控和主页均以外置数据为准，不再使用主板内置传感器。控制器持续被动监听外置传感器广播；连续 3 分钟无法读取时将报“温度失联”，自动模式会全速运行保护设备。','When using an external sensor, auto mode and the home screen ignore the onboard sensor. The controller listens continuously for sensor broadcasts; if lost for 3 minutes, auto mode runs at 100% for safety.'));
  const body=$('dlgB');setH(body,html);
  body.querySelectorAll('button').forEach(b=>{b.disabled=Boolean(lock||!b.dataset.a||b.dataset.a==='extSource'&&b.dataset.v==='1'&&!r||b.dataset.a==='extPair'&&!b.dataset.mac)});
 }
 
 const A={
+ offsetDlg:openOffset,
+ offsetStep:e=>{if(offsetHold.suppress){offsetHold.suppress=false;return}offsetStep(e.dataset.key,+e.dataset.dir)},
+ offsetSave:()=>saveOffset(false),
+ offsetReset:()=>saveOffset(true),
  extDlg:openExt,
  extSource:e=>extSend('ext_source',{source:Number(e.dataset.v)}),
- extScan:()=>{extUI.expand=true;extUI.empty=false;extUI.participated=true;extUI.stoppedByThisClient=false;return extSend('ext_scan_start').then(ok=>{if(!ok)extUI.participated=false;return ok;})},
- extStop:()=>extSend('ext_scan_stop',{},()=>{extUI.stoppedByThisClient=true;extUI.empty=false;}),
- extCancel:async()=>{if(state.ext_status?.scanning){const ok=await A.extStop();if(!ok&&state.ext_status?.scanning)return;}extUI.expand=false;paint()},
- extPair:e=>{const mac=normMac(e.dataset.mac);const r=(state.ext_status?.scan_results||[]).find(it=>it&&normMac(it.mac)===mac);if(!r)return;extUI.target=mac;extUI.bindPending=true;extUI.participated=false;extUI.observedScan=false;extUI.empty=false;return extSend('ext_bind',{driver:r.driver,mac,name:r.name||''},()=>{extUI.bindPending=false;}).then(ok=>{extUI.bindPending=false;if(!ok)extUI.target='';return ok;})},
+ extScan:()=>{extUI.expand=true;extUI.empty=false;extUI.participated=false;extUI.observedScan=false;extUI.prevScanning=false;extUI.participatedScanId=0;extUI.startedScanId=0;extUI.scanIDBeforeStart=Number(state.ext_status?.scan_id)||0;extUI.stoppedByThisClient=false;return extSend('ext_scan_start',{},next=>{const id=Number(next?.ext_status?.scan_id)||0;if(id>0&&id!==extUI.scanIDBeforeStart){extUI.participated=true;extUI.startedScanId=id}}).then(ok=>{if(!ok){extUI.participated=false;extUI.empty=false;extUI.startedScanId=0;paint()}return ok;})},
+ extStop:()=>extSend('ext_scan_stop',{},()=>{extUI.stoppedByThisClient=true;extUI.empty=false;extUI.participatedScanId=0;}),
+ extCancel:async()=>{if(state.ext_status?.scanning){const ok=await A.extStop();if(!ok&&state.ext_status?.scanning)return;}extUI.expand=false;extUI.error='';paint()},
+ extPair:e=>{const mac=normMac(e.dataset.mac);const r=(state.ext_status?.scan_results||[]).find(it=>it&&normMac(it.mac)===mac);if(!r)return;extUI.target=mac;extUI.empty=false;extUI.participatedScanId=0;extUI.startedScanId=0;extUI.bindPending=true;extUI.participated=false;extUI.observedScan=false;extUI.empty=false;return extSend('ext_bind',{driver:r.driver,mac,name:r.name||''},()=>{extUI.bindPending=false;}).then(ok=>{extUI.bindPending=false;if(!ok)extUI.target='';return ok;})},
  extUnbind:async()=>{const ok=await ask(X('解除绑定外置传感器？','Unbind external sensor?'),X('解绑后将自动切回内置传感器。','The fan will switch back to the built-in sensor.'),X('解除绑定','Unbind'),'danger');if(live()&&state.ext_status?.supported===true)openExt();if(ok&&live()&&!state.calibrating&&!state.ext_status?.binding&&state.config?.ext_sensor)await extSend('ext_unbind')},
  go:e=>{if(ui.tab==='curve'&&e.dataset.v!=='curve'&&(curveTimer||(dirty&&!curveSaving&&!curveFail)))saveCurve();ui.tab=e.dataset.v;paint();scrollTo(0,0)},
  power:()=>{if(live())send({op:'enable',value:!state.config.enabled})},

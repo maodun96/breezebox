@@ -71,11 +71,27 @@ struct Settings {
   Unit manual_unit{Unit::PWM}, custom_unit{Unit::PWM}, curve_unit{Unit::PWM};
   Power power{Power::RESTORE};
   float manual{30}, custom{}, last_pwm{30}, last_rpm{1000};
+  float temp_offset{}, humidity_offset{};
   uint8_t count{3}, pulses{2};
   std::array<Point, 10> points{{{30, 0}, {40, 50}, {50, 100}}};
   Calibration cal{};
 };
+// Only NVS restoration may discard a retired sensor driver.
+inline bool migrate_ext_binding(Settings &s) {
+  if (!s.ext_sensor.bound || driver_for(s.ext_sensor.driver.data())) return false;
+  s.sensor_source = SensorSource::INTERNAL;
+  s.ext_sensor = {};
+  s.ext_handle = 0;
+  return true;
+}
 inline bool finite_range(float x, float lo, float hi) { return std::isfinite(x) && x >= lo && x <= hi; }
+inline bool valid_offset(float value, float limit, float scale) {
+  return finite_range(value, -limit, limit) && std::fabs(value * scale - std::round(value * scale)) <= 1e-3f;
+}
+inline float normalized_offset(float value, float scale) {
+  float result = std::round(value * scale) / scale;
+  return result == 0 ? 0.0f : result;
+}
 inline float scale_to_output(float minimum, float value) {
   if (value <= 0)
     return 0;
@@ -90,6 +106,7 @@ inline float output_to_scale(float minimum, float output) {
   return 1 + (output - minimum) * 99 / (100 - minimum);
 }
 inline bool valid_settings(const Settings &s) {
+  if (!valid_offset(s.temp_offset, 10, 10) || !valid_offset(s.humidity_offset, 30, 1)) return false;
   if (!valid_ext(s.ext_sensor) || unsigned(s.sensor_source) > 1 ||
       (s.sensor_source == SensorSource::EXTERNAL && !s.ext_sensor.bound)) return false;
   const auto end = std::find(s.device_name.begin(), s.device_name.end(), '\0');
@@ -200,6 +217,7 @@ class ControllerCore {
  public:
   Settings settings{};
   float temperature{NAN}, humidity{NAN}, rpm{NAN}, output{}, target{}, target_rpm{};
+  float raw_temperature{NAN}, raw_humidity{NAN};
   bool temp_fault{}, rpm_fault{}, config_fault{}, save_fault{};
   bool dirty{}, calibration_pending_save{}, factory_requested{};
   enum class Phase { IDLE, FAILED, SIGNAL, TABLE, VERIFY };
@@ -239,16 +257,25 @@ class ControllerCore {
     last_temp_ = now;
     temp_fault = false;
   }
-  void sample_humidity(float h) { if (!external()) humidity = h; }
-  void sample_temperature(float t, uint32_t now) {
+  bool raw_fresh(uint32_t now) const { return has_raw_temp_ && uint32_t(now - raw_temp_time_) <= 10000; }
+  void apply_offsets(uint32_t now) {
     if (external()) return;
+    temperature = raw_fresh(now) && std::isfinite(raw_temperature) ? raw_temperature + settings.temp_offset : NAN;
+    humidity = raw_fresh(now) && std::isfinite(raw_humidity) ? std::clamp(raw_humidity + settings.humidity_offset, 0.0f, 100.0f) : NAN;
+  }
+  void sample_humidity(float h) {
+    raw_humidity = std::isfinite(h) ? h : NAN;
+    if (!external()) humidity = std::isfinite(raw_humidity) ? std::clamp(raw_humidity + settings.humidity_offset, 0.0f, 100.0f) : NAN;
+  }
+  void sample_temperature(float t, uint32_t now) {
+    raw_temperature = std::isfinite(t) ? t : NAN;
+    if (std::isfinite(t)) { raw_temp_time_ = now; has_raw_temp_ = true; }
+    if (external()) return;
+    temperature = std::isfinite(raw_temperature) ? raw_temperature + settings.temp_offset : NAN;
     if (std::isfinite(t)) {
-      temperature = t;
       last_temp_ = now;
-      if (++good_temp_ >= 2)
-        temp_fault = false;
-    } else
-      good_temp_ = 0;
+      if (++good_temp_ >= 2) temp_fault = false;
+    } else good_temp_ = 0;
   }
   void sample_rpm(float r, uint32_t now) {
     rpm = r;
@@ -451,6 +478,8 @@ class ControllerCore {
   static constexpr uint32_t STABLE_SPAN_MS = 3800, SAMPLE_GAP_MS = 1500, STEP_TIMEOUT_MS = 15000;
   static constexpr float STABLE_RANGE_RPM = 60, STABLE_RANGE_RATIO = 0.05f;
   static constexpr float STABLE_TREND_RPM = 30, STABLE_TREND_RATIO = 0.02f;
+  uint32_t raw_temp_time_{};
+  bool has_raw_temp_{};
   uint32_t last_temp_{}, rpm_time_{}, last_good_rpm_{}, run_start_{}, fault_retry_at_{}, good_run_since_{};
   uint32_t step_since_{}, sample_seen_{}, cal_since_{}, cal_sample_at_{};
   unsigned good_temp_{}, good_rpm_{}, retries_{}, low_stalls_{}, window_count_{}, step_index_{}, verify_attempt_{};

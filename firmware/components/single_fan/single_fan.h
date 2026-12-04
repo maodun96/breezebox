@@ -57,8 +57,7 @@ class Controller : public Component, public AsyncWebHandler {
  public:
   ControllerCore core;
   BleSensorHub hub{this};
-  void set_sensor_client(ble_client::BLEClient *client) { client->register_ble_node(&hub); }
-  void ota_active(bool active) { hub.ota = active; if (active) hub.pause("connect_failed"); }
+  void ota_active(bool active) { hub.ota = active; if (active) hub.pause("ble_busy"); }
   bool provisioning_busy() const;
   friend class BleSensorHub;
   void setup() override;
@@ -137,14 +136,15 @@ class Controller : public Component, public AsyncWebHandler {
   uint32_t sequence_{}, last_tick_{}, last_publish_{}, save_at_{}, zero_at_{};
   unsigned last_faults_{};
   ControllerCore::Phase last_phase_{ControllerCore::Phase::IDLE};
-  bool powered_{}, booted_{}, reset_pending_{};
+  bool powered_{}, booted_{}, reset_pending_{}, offset_screen_refresh_{};
   std::string last_error_;
   void publish();
+  void finish_command();
   void apply_output();
   void translate();
   bool save();
   void factory_reset();
-  bool read_config(JsonObject obj, Settings &out, bool full);
+  bool read_config(JsonObject obj, Settings &out, bool *migrated = nullptr);
   void config_json(JsonObject obj, const Settings &s);
   std::string status();
   bool command(JsonObject obj);

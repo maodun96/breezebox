@@ -1,11 +1,12 @@
 #include "single_fan.h"
 #include "esphome/core/log.h"
-#include "esp_system.h"
 
 namespace esphome::single_fan {
 using namespace fan_core;
 namespace bt = esp32_ble_tracker;
-static const char *const TAG = "ble_sensor";
+static constexpr uint32_t SEARCH_MS = 10000, BIND_MS = 15000;
+static constexpr uint32_t BOOT_DELAY_MS = 15000, DIAGNOSTIC_MS = 45000;
+static constexpr size_t MAX_RESULTS = 12;
 template<size_t N> static bool copy_field(JsonVariant value, std::array<char,N> &dest) {
   if (!value.is<const char *>()) return false;
   auto str = value.as<JsonString>();
@@ -17,192 +18,208 @@ template<size_t N> static bool copy_field(JsonVariant value, std::array<char,N> 
 bool BleSensorHub::parse_config(JsonObject o, ExtSensorConfig &out) {
   out.bound = true;
   return copy_field(o["driver"], out.driver) && copy_field(o["mac"], out.mac) &&
-         copy_field(o["name"], out.name) && valid_ext(out);
+         copy_field(o["name"], out.name);
 }
+bool BleSensorHub::busy() const {
+  return ota || owner_->provisioning_busy() || owner_->core.calibrating();
+}
+
 void BleSensorHub::advertisement(const bt::ESPBTDevice &device) {
-  if (!scanning_) return;
-  auto name = device.get_name().str();
-  for (const auto &d : drivers) {
-    bool match = d.match_adv(name, 0, nullptr, 0);
-    for (const auto &sd : device.get_service_datas()) {
-      auto uuid = sd.uuid.get_uuid();
-      if (uuid.len == ESP_UUID_LEN_16)
-        match |= d.match_adv(name, uuid.uuid.uuid16, sd.data.data(), sd.data.size());
+  if ((!scanning_ && !binding_ && !listening_) || busy()) return;
+  const uint32_t now = millis();
+  if ((scanning_ && now - request_at_ >= SEARCH_MS) || (binding_ && now - request_at_ >= BIND_MS)) return;
+  if (listening_) ++reports_;
+  std::array<char, 18> mac{};
+  device.address_str_to(mac.data());
+  auto &core = owner_->core;
+  if (binding_ && mac != target_.mac) return;
+  const bool current = core.external() && mac == core.settings.ext_sensor.mac;
+  if (listening_) {
+    if (!current) return;
+    ++target_reports_;
+  }
+  for (const auto &sd : device.get_service_datas()) {
+    const auto uuid = sd.uuid.get_uuid();
+    BleSample sample;
+    if (uuid.len != ESP_UUID_LEN_16 || uuid.uuid.uuid16 != drivers[0].service_uuid) continue;
+    if (listening_) ++bthome_reports_;
+    if (!parse_bthome(uuid.uuid.uuid16, sd.data.data(), sd.data.size(), sample))
+      continue;
+    const int rssi = device.get_rssi();
+    if (scanning_) {
+      auto entry = std::find_if(results_.begin(), results_.end(), [&](const auto &r) { return r.config.mac == mac; });
+      Result r{};
+      r.config.bound = true;
+      r.config.mac = mac;
+      const auto &d = drivers[0];
+      snprintf(r.config.driver.data(), r.config.driver.size(), "%s", d.id);
+      const auto name = device.get_name().str();
+      const char *previous = entry == results_.end() ? d.model_en : entry->config.name.data();
+      snprintf(r.config.name.data(), r.config.name.size(), "%s", name.empty() ? previous : name.c_str());
+      r.sample = sample;
+      r.rssi = rssi;
+      r.received = now;
+      if (entry == results_.end()) results_.push_back(r);
+      else *entry = r;
+      std::sort(results_.begin(), results_.end(), [](const auto &a, const auto &b) { return a.rssi > b.rssi; });
+      if (results_.size() > MAX_RESULTS) results_.pop_back();
     }
-    if (!match) continue;
-    Result r{};
-    r.config.bound = true;
-    device.address_str_to(r.config.mac.data());
-    snprintf(r.config.driver.data(), r.config.driver.size(), "%s", d.id);
-    snprintf(r.config.name.data(), r.config.name.size(), "%s", name.empty() ? d.model_en : name.c_str());
-    r.rssi = device.get_rssi();
-    auto it = std::find_if(results_.begin(), results_.end(), [&](auto &entry) { return entry.config.mac == r.config.mac; });
-    if (it == results_.end()) results_.push_back(r);
-    else *it = r;
-    std::sort(results_.begin(), results_.end(), [](auto &a, auto &b) { return a.rssi > b.rssi; });
-    if (results_.size() > 12) results_.resize(12);
-    break;
+    if (binding_) bind(sample, rssi, now);
+    else if (current) {
+      accept(sample, rssi, now);
+    }
+    return;
   }
 }
-void BleSensorHub::stop_scan(const char *reason) {
-  if (scanning_) {
-    bt::global_esp32_ble_tracker->stop_scan();
-    scan_end_reason_ = reason;
+
+void BleSensorHub::end_request(const char *reason) {
+  if (scanning_) scan_end_reason_ = reason;
+  scanning_ = binding_ = false;
+}
+
+static void stop_scan_if_running() {
+  auto *tracker = bt::global_esp32_ble_tracker;
+  if (tracker->scan_running()) {
+    ESP_LOGI("ble_sensor", "Stopping passive scan");
+    tracker->stop_scan();
   }
-  scanning_ = false;
 }
-void BleSensorHub::finish(const char *error) {
-  if (binding_) error_ = error;
-  if (started_) parent()->disconnect();
-  binding_ = polling_ = started_ = reading_ = false;
-}
+
 void BleSensorHub::pause(const char *reason) {
-  stop_scan("stopped");
-  finish(reason);
+  if (binding_) error_ = reason;
+  end_request("stopped");
+  listening_ = false;
+  stop_scan_if_running();
 }
+
 bool BleSensorHub::allow_calibration() {
   if (binding_) return false;
   error_ = "";
   pause("");
   return true;
 }
+
 bool BleSensorHub::command(const std::string &op, JsonObject o) {
   auto &core = owner_->core;
   auto &s = core.settings;
-  uint32_t now = millis();
+  const uint32_t now = millis();
   if (ota || core.calibrating()) return false;
-  if (op == "ext_scan_stop") { stop_scan("stopped"); return true; }
+  if (op == "ext_scan_stop") {
+    if (scanning_) { end_request("stopped"); update(now); }
+    return true;
+  }
   if (binding_) return false;
   error_ = "";
   if (op == "ext_scan_start" || op == "ext_bind") {
     if (owner_->provisioning_busy()) { error_ = "ble_busy"; return false; }
     if (op == "ext_scan_start") {
-      if (scanning_) bt::global_esp32_ble_tracker->stop_scan();
-      finish("");
+      end_request("stopped");
       results_.clear();
-      scan_id_++;
+      ++scan_id_;
       scan_end_reason_ = "";
-      scan_at_ = now;
+      request_at_ = now;
       scanning_ = true;
+      update(now);
       return true;
     }
     ExtSensorConfig cfg{};
-    if (!parse_config(o,cfg)) return false;
-    pause("");
-    binding_ = true;
-    attempt_ = now;
+    if (!parse_config(o, cfg)) return false;
+    if (!driver_for(cfg.driver.data())) { error_ = "unsupported"; return false; }
+    if (!valid_ext(cfg)) return false;
+    end_request("stopped");
     target_ = cfg;
+    request_at_ = now;
+    binding_ = true;
+    listening_ = false;
+    for (const auto &r : results_)
+      if (r.config.mac == cfg.mac && now - r.received <= BIND_MS)
+        return bind(r.sample, r.rssi, r.received);
+    update(now);
     return true;
   }
   if (op != "ext_source" && op != "ext_unbind") return false;
-  bool unbind = op == "ext_unbind";
+  const bool unbind = op == "ext_unbind";
   if (!unbind && (!o["source"].is<unsigned>() || o["source"].as<unsigned>() > 1)) return false;
-  bool external = !unbind && o["source"].as<unsigned>() == 1;
+  const bool external = !unbind && o["source"].as<unsigned>() == 1;
   if (external && !s.ext_sensor.bound) return false;
   if (!unbind && external == core.external()) return true;
   auto before = s;
   s.sensor_source = external ? SensorSource::EXTERNAL : SensorSource::INTERNAL;
   if (unbind) { s.ext_sensor = {}; s.ext_handle = 0; }
   if (!owner_->save()) { s = before; error_ = "save_failed"; return false; }
-  pause("");
+  if (unbind) end_request("stopped");
   core.reset_temperature(now);
-  source_since_ = next_ = now;
-  if (unbind) { has_sample_ = false; failures_ = 0; rssi_ = -128; }
+  source_since_ = now;
+  if (unbind) has_sample_ = false;
   if (external && has_sample_ && now - sample_at_ <= 180000) core.sample_external(sample_, now);
+  update(now);
   return true;
 }
+
+void BleSensorHub::reset_diagnostics(uint32_t now) {
+  diagnostic_at_ = now;
+  reports_ = target_reports_ = bthome_reports_ = 0;
+}
+
 void BleSensorHub::update(uint32_t now) {
-  auto &core = owner_->core;
-  if (ota || owner_->provisioning_busy() || core.calibrating()) { pause("ble_busy"); return; }
-  if (scanning_) {
-    if (now - scan_at_ >= 10000) stop_scan("completed");
-    else if (parent()->state() == bt::ClientState::IDLE) bt::global_esp32_ble_tracker->start_scan_if_idle();
-    return;
+  if (!boot_ready_ && now - boot_at_ >= BOOT_DELAY_MS) boot_ready_ = true;
+  if (busy()) { pause("ble_busy"); return; }
+  if (scanning_ && now - request_at_ >= SEARCH_MS) end_request("completed");
+  if (binding_ && now - request_at_ >= BIND_MS) {
+    error_ = "timeout";
+    end_request("stopped");
   }
-  if (!binding_ && core.external() && int32_t(now-next_) >= 0) {
-    next_ = now + 30000;
-    if (!polling_) { target_ = core.settings.ext_sensor; attempt_ = now; polling_ = true; }
+  auto *tracker = bt::global_esp32_ble_tracker;
+  const bool background = boot_ready_ && owner_->core.external() && !scanning_ && !binding_;
+  if (background && !listening_) reset_diagnostics(now);
+  listening_ = background;
+  if (listening_ && now - diagnostic_at_ >= DIAGNOSTIC_MS) {
+    ESP_LOGW("ble_sensor", "No sample for 45 s: running=%d reports=%u target=%u bthome=%u",
+             tracker->scan_running(), unsigned(reports_), unsigned(target_reports_), unsigned(bthome_reports_));
+    reset_diagnostics(now);
   }
-  if (!binding_ && !polling_) return;
-  if (now - attempt_ >= (binding_ ? 15000U : 12000U)) { if (reading_) read_failed("timeout"); else finish("timeout"); return; }
-  if (started_ || parent()->state() != bt::ClientState::IDLE || bt::global_esp32_ble_tracker->scan_running()) return;
-  handle_ = binding_ ? 0 : core.settings.ext_handle;
-  cached_ = handle_ != 0;
-  uint64_t addr = 0;
-  for (char c : target_.mac) if (c && c != ':') addr = (addr << 4) | (c <= '9' ? c-'0' : c-'A'+10);
-  parent()->set_address(addr);
-  parent()->set_remote_addr_type(BLE_ADDR_TYPE_PUBLIC);
-  parent()->set_connection_type(cached_ ? bt::ConnectionType::V3_WITH_CACHE : bt::ConnectionType::V1);
-  started_ = true;
-  parent()->connect();
-}
-void BleSensorHub::read() {
-  reading_ = true;
-  read_at_ = millis();
-  if (esp_ble_gattc_read_char(parent()->get_gattc_if(), parent()->get_conn_id(), handle_, ESP_GATT_AUTH_REQ_NONE) != ESP_OK)
-    read_failed();
-}
-void BleSensorHub::read_failed(const char *error) {
-  if (cached_ && ++failures_ >= 2) {
-    owner_->core.settings.ext_handle = 0;
-    owner_->core.dirty = true;
-    esp_ble_gattc_cache_clean(parent()->get_remote_bda());
-    failures_ = 0;
+  if (scanning_ || binding_ || listening_) {
+    if (tracker->get_scanner_state() == bt::ScannerState::IDLE) {
+      ESP_LOGI("ble_sensor", "Starting passive scan segment");
+      tracker->start_scan_if_idle();
+    }
+  } else {
+    // A cancellation during STARTING is applied as soon as the controller reports RUNNING.
+    stop_scan_if_running();
   }
-  finish(error);
 }
-void BleSensorHub::accept(const BleSample &sample) {
-  auto &core = owner_->core;
-  auto &s = core.settings;
-  uint32_t now = millis();
-  bool paired = binding_;
-  finish("");
-  if (paired) {
-    auto before = s;
-    s.ext_sensor = target_;
-    s.sensor_source = SensorSource::EXTERNAL;
-    s.ext_handle = handle_;
-    if (!owner_->save()) { s = before; error_ = "save_failed"; return; }
-    core.reset_temperature(now);
-    rssi_ = -128;
-    for (auto &r : results_) if (r.config.mac == target_.mac) rssi_ = r.rssi;
-    next_ = now + 30000;
-  } else if (handle_ != s.ext_handle) { s.ext_handle = handle_; core.dirty = true; }
+
+void BleSensorHub::accept(const BleSample &sample, int rssi, uint32_t received) {
+  reset_diagnostics(received);
+  ESP_LOGI("ble_sensor", "Received %s at %u ms, RSSI %d dBm",
+           owner_->core.settings.ext_sensor.mac.data(), unsigned(received), rssi);
   has_sample_ = true;
-  failures_ = 0;
   sample_ = sample;
-  source_since_ = sample_at_ = now;
-  core.sample_external(sample, now);
-  ESP_LOGI(TAG, "%s handle=%04x cached=%d read=%ums total=%ums T=%.2f H=%.0f mv=%u heap=%u",
-    target_.mac.data(), handle_, cached_, unsigned(now-read_at_), unsigned(now-attempt_),
-    sample.temperature, sample.humidity, sample.mv, unsigned(esp_get_free_heap_size()));
+  rssi_ = rssi;
+  source_since_ = sample_at_ = received;
+  owner_->core.sample_external(sample, received);
 }
-void BleSensorHub::gattc_event_handler(esp_gattc_cb_event_t ev, esp_gatt_if_t, esp_ble_gattc_cb_param_t *p) {
-  if (!started_) return;
-  if (ev == ESP_GATTC_OPEN_EVT) {
-    if (p->open.status != ESP_GATT_OK) finish("connect_failed");
-    else if (cached_) read();
-  } else if (ev == ESP_GATTC_SEARCH_CMPL_EVT && !cached_) {
-    auto *d = driver_for(target_.driver.data());
-    auto *c = parent()->get_characteristic(bt::ESPBTUUID::from_raw(d->service_uuid), bt::ESPBTUUID::from_raw(d->char_uuid));
-    if (!c) { finish("unsupported"); return; }
-    handle_ = c->handle;
-    read();
-  } else if (ev == ESP_GATTC_READ_CHAR_EVT && reading_ && p->read.handle == handle_) {
-    BleSample sample;
-    if (p->read.status == ESP_GATT_OK && driver_for(target_.driver.data())->parse_payload(p->read.value,p->read.value_len,sample))
-      accept(sample);
-    else read_failed();
-  } else if (ev == ESP_GATTC_DISCONNECT_EVT || ev == ESP_GATTC_CLOSE_EVT) {
-    if (reading_) read_failed("connect_failed"); else finish("connect_failed");
-  }
+
+bool BleSensorHub::bind(const BleSample &sample, int rssi, uint32_t received) {
+  end_request("stopped");
+  auto &core = owner_->core;
+  auto before = core.settings;
+  core.settings.ext_sensor = target_;
+  core.settings.sensor_source = SensorSource::EXTERNAL;
+  core.settings.ext_handle = 0;
+  if (!owner_->save()) { core.settings = before; error_ = "save_failed"; return false; }
+  const uint32_t now = millis();
+  core.reset_temperature(now);
+  accept(sample, rssi, received);
+  update(now);
+  return true;
 }
 void BleSensorHub::status(JsonObject o) {
   uint32_t now = millis();
   auto &core = owner_->core;
   o["supported"] = true;
   o["scanning"] = scanning_;
-  o["scan_remaining"] = scanning_ ? (10000 - std::min<uint32_t>(10000,now-scan_at_) + 999)/1000 : 0;
+  o["scan_remaining"] = scanning_ ? (SEARCH_MS - std::min<uint32_t>(SEARCH_MS,now-request_at_) + 999)/1000 : 0;
   o["scan_id"] = scan_id_;
   o["scan_end_reason"] = scan_end_reason_;
   auto list = o["scan_results"].to<JsonArray>();
@@ -220,10 +237,10 @@ void BleSensorHub::status(JsonObject o) {
     now-sample_at_ > 180000 ? "lost" : now-sample_at_ > 60000 ? "stale" : "ok";
   o["battery_mv"] = nullptr; o["battery_pct"] = nullptr; o["age_s"] = nullptr; o["rssi"] = nullptr;
   if (has_sample_) {
-    o["battery_mv"] = sample_.mv;
-    o["battery_pct"] = std::clamp((int(sample_.mv)-2200)*100/900,0,100);
+    if (sample_.mv >= 0) o["battery_mv"] = sample_.mv;
+    if (sample_.pct >= 0) o["battery_pct"] = sample_.pct;
     o["age_s"] = (now-sample_at_)/1000;
-    if (rssi_ != -128) o["rssi"] = rssi_;
+    o["rssi"] = rssi_;
   }
 }
 }

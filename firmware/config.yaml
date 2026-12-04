@@ -6,7 +6,7 @@ esphome:
   min_version: 2026.10.1
   project:
     name: local.single_fan
-    version: 1.4.0
+    version: 1.5.0
 esp32:
   board: esp32dev
   flash_size: 4MB
@@ -16,7 +16,6 @@ esp32:
     advanced:
       enable_ota_rollback: true
     sdkconfig_options:
-      CONFIG_BT_GATTC_CACHE_NVS_FLASH: "y"
       CONFIG_HTTPD_MAX_REQ_HDR_LEN: "4096"
 logger:
   level: INFO
@@ -59,14 +58,18 @@ esp32_ble_tracker:
   scan_parameters:
     active: false
     continuous: false
-    duration: 10s
+    interval: 100ms
+    window: 100ms  # Full duty on purpose: 20% duty (320/60) missed most 5 s readings in the 300 s test.
+    duration: 300s
   on_ble_advertise:
     then:
       - lambda: id(controller).hub.advertisement(x);
-ble_client:
-  - id: ext_client
-    mac_address: "00:00:00:00:00:00"
-    auto_connect: false
+  on_scan_end:
+    then:
+      - logger.log:
+          level: INFO
+          tag: ble_sensor
+          format: "Passive scan segment ended"
 improv_ble:
   id: fan_provisioning
   authorizer: none
@@ -124,7 +127,6 @@ display:
     lambda: id(controller).draw_current();
 single_fan:
   id: controller
-  sensor_client: ext_client
   pwm_output: fan_pwm
   power_output: fan_power
   temperature_source: raw_temperature

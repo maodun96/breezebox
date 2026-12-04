@@ -136,9 +136,11 @@ void Controller::setup() {
     if (record.json[sizeof(record.json) - 1] != 0)
       continue;
     Settings candidate;
-    if (json::parse_json(std::string(record.json), [&](JsonObject obj) { return read_config(obj, candidate, true); }) &&
+    bool migrated = false;
+    if (json::parse_json(std::string(record.json), [&](JsonObject obj) { return read_config(obj, candidate, &migrated); }) &&
         (!found || int32_t(record.seq - sequence_) > 0)) {
       chosen = candidate;
+      core.dirty = migrated;
       sequence_ = record.seq;
       found = true;
     }
@@ -312,6 +314,8 @@ void Controller::publish() {
   firmware_version_->publish_state(ESPHOME_PROJECT_VERSION);
 }
 void Controller::config_json(JsonObject o, const Settings &s) {
+  o["temp_offset"] = s.temp_offset;
+  o["humidity_offset"] = s.humidity_offset;
   o["sensor_source"] = unsigned(s.sensor_source);
   if (s.ext_sensor.bound) {
     auto ext = o["ext_sensor"].to<JsonObject>();
@@ -355,8 +359,8 @@ void Controller::config_json(JsonObject o, const Settings &s) {
   for (unsigned i = 0; i < 51; i++)
     dense.add(s.cal.rpm_dense[i]);
 }
-bool Controller::read_config(JsonObject o, Settings &s, bool full) {
-  if (full) {
+bool Controller::read_config(JsonObject o, Settings &s, bool *migrated) {
+  if (migrated) {
     if (!o["ext_sensor"].isNull()) {
       if (!o["ext_sensor"].is<JsonObject>() || !BleSensorHub::parse_config(o["ext_sensor"].as<JsonObject>(), s.ext_sensor))
         return false;
@@ -364,11 +368,22 @@ bool Controller::read_config(JsonObject o, Settings &s, bool full) {
     if (!o["sensor_source"].isNull() && (!o["sensor_source"].is<unsigned>() || o["sensor_source"].as<unsigned>() > 1)) return false;
     s.sensor_source = s.ext_sensor.bound ? fan_core::SensorSource(o["sensor_source"].as<unsigned>()) : fan_core::SensorSource::INTERNAL;
     s.ext_handle = o["ext_handle"] | uint16_t(0);
+    *migrated = fan_core::migrate_ext_binding(s);
     const char *required[] = {"enabled", "automatic", "english",  "prompt_seen", "manual_unit", "curve_unit", "power",
                               "manual",  "last_pwm",  "last_rpm", "pulses",      "points",      "cal"};
     for (auto key : required)
       if (o[key].isNull())
         return false;
+  }
+  for (auto pair : {std::pair<const char *, float *>{"temp_offset", &s.temp_offset},
+                    {"humidity_offset", &s.humidity_offset}}) {
+    if (o.containsKey(pair.first)) {
+      if (!o[pair.first].is<float>()) return false;
+      *pair.second = o[pair.first].as<float>();
+      const bool temp = std::strcmp(pair.first, "temp_offset") == 0;
+      if (!fan_core::valid_offset(*pair.second, temp ? 10 : 30, temp ? 10 : 1)) return false;
+      *pair.second = fan_core::normalized_offset(*pair.second, temp ? 10 : 1);
+    } else if (migrated) *pair.second = 0;
   }
   auto integer = [&](const char *key, unsigned max, unsigned &result) {
     if (!o[key].is<unsigned>() || o[key].as<unsigned>() > max)
@@ -533,6 +548,10 @@ std::string Controller::status() {
     o["hardware"] = "esp32dev";
     o["protocol"] = 1;
     o["ble_state"] = static_cast<unsigned>(improv_ble::global_improv_component->get_improv_state());
+    if (core.raw_fresh(millis()) && std::isfinite(core.raw_temperature)) o["raw_temperature"] = core.raw_temperature;
+    else o["raw_temperature"] = nullptr;
+    if (core.raw_fresh(millis()) && std::isfinite(core.raw_humidity)) o["raw_humidity"] = core.raw_humidity;
+    else o["raw_humidity"] = nullptr;
     if (std::isfinite(core.temperature))
       o["temperature"] = core.temperature;
     else
@@ -630,6 +649,19 @@ bool Controller::command(JsonObject o) {
   if (core.calibrating())
     return false;
   if (op.compare(0,4,"ext_") == 0) return hub.command(op, o);
+  if (op == "sensor_offset") {
+    if (!o["temp_offset"].is<float>() || !o["humidity_offset"].is<float>()) return false;
+    const float temp = o["temp_offset"].as<float>(), hum = o["humidity_offset"].as<float>();
+    if (!fan_core::valid_offset(temp, 10, 10) || !fan_core::valid_offset(hum, 30, 1)) return false;
+    Settings before = core.settings;
+    bool was_dirty = core.dirty;
+    core.settings.temp_offset = fan_core::normalized_offset(temp, 10);
+    core.settings.humidity_offset = fan_core::normalized_offset(hum, 1);
+    if (!save()) { core.settings = before; core.dirty = was_dirty; return false; }
+    core.apply_offsets(millis());
+    offset_screen_refresh_ = !core.external();
+    return true;
+  }
   if (op == "auto") {
     if (!o["value"].is<bool>())
       return false;
@@ -694,7 +726,7 @@ bool Controller::command(JsonObject o) {
         return false;
     }
     Settings before = core.settings, candidate = before;
-    if (!read_config(obj, candidate, false))
+    if (!read_config(obj, candidate))
       return false;
     if (before.english != candidate.english)
       candidate.resume_once = true;
@@ -712,6 +744,15 @@ bool Controller::command(JsonObject o) {
     return true;
   }
   return false;
+}
+void Controller::finish_command() {
+  core.tick(millis());
+  apply_output();
+  publish();
+  if (offset_screen_refresh_) {
+    offset_screen_refresh_ = false;
+    screen_->update();
+  }
 }
 bool Controller::canHandle(AsyncWebServerRequest *r) const {
   char url_buf[AsyncWebServerRequest::URL_BUF_SIZE];
@@ -734,7 +775,8 @@ void Controller::handleRequest(AsyncWebServerRequest *r) {
   const bool post = r->method() == HTTP_POST;
   std::string payload;
   if (post) {
-    if (!r->hasHeader("X-Fan-Request")) {
+    const auto header = r->get_header("X-Fan-Request");
+    if (!header.has_value() || *header != "1") {
       r->send(403);
       return;
     }
@@ -769,9 +811,7 @@ void Controller::handleRequest(AsyncWebServerRequest *r) {
       if (core.dirty)
         save_at_ = millis() ? millis() : 1;
       last_error_ = job->ok ? "" : "invalid_or_busy";
-      core.tick(millis());
-      apply_output();
-      publish();
+      finish_command();
     }
     job->result = status();
     xSemaphoreGive(job->ready);
