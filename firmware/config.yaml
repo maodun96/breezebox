@@ -6,7 +6,7 @@ esphome:
   min_version: 2026.10.1
   project:
     name: local.single_fan
-    version: 1.6.1
+    version: 1.6.2
 esp32:
   board: esp32dev
   flash_size: 4MB

@@ -41,9 +41,9 @@ assert '.livechips{display:grid;grid-template-columns:repeat(2,max-content);just
 assert '.dial-wrap{position:relative;width:420px;height:420px;flex:none;transition:opacity .3s}' in page
 assert '.dial-wrap{width:336px;height:336px;zoom:calc(clamp(220px,calc(100svh - 348px - env(safe-area-inset-bottom)),336px)/336px)}' in page
 assert '--dial-unit' not in page
-assert 'function dUnit(){return state.calibrating||!valid()?0:!enabledNow()?ui.unit:manualMode()?manual.unit:ui.unit}' in page
+assert 'function dUnit(){return state.calibrating||!valid()?0:ui.unit}' in page
 assert "txt=t('fanOff');sub=valid()?`<b>0</b> ${u?'RPM':'%'}${ic('swap',14)}`:t('calPending')" in page
-assert "if(!enabledShown()){ui.unit=ui.unit?0:1;dkey='';paint();return}" in page
+assert "return}ui.unit=ui.unit?0:1;dkey='';paint()}," in page and "setting('manual'" not in page.split(' swap:()=>{')[1].split('\n')[0]  # swap only toggles the display unit
 assert "calPending:'待校准|Calibration needed'" in page
 assert 'offHint:' not in page
 # No prototype harness or simulation may ship in the firmware page.
@@ -59,7 +59,7 @@ assert 'color:var(--accent);background:color-mix(in srgb,var(--accent) 16%,trans
 assert '.danger .ri{color:var(--danger)' in page and '--c:' not in page
 subprocess.run(['node', '-e', 'const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));\n' + helpers + r'''
 const assert=require('node:assert/strict');
-let resetRequested=false,commandEpoch=0,commandsPending=0,commandQueue=Promise.resolve(),manualRevision=1,manualDirty=true;const ui={};
+let resetRequested=false,commandEpoch=0,commandsPending=0,commandQueue=Promise.resolve(),manualRevision=1,manualDirty=true;const ui={unit:0};
 const state={config:{cal:{valid:true,minimum:20,minimum_measured:18,minimum_rpm:500,maximum:100,auto_raised:0,rpm_step:2,rpm_dense:Array.from({length:51},(_,i)=>i*20),rpm:[0,200,400,600,800,1000,1200,1400,1600,1800,2000]}}};
 const manual={unit:0,value:3};
 const t=k=>k,toasts=[],toast=(m,e)=>{toasts.push([m,e])};
@@ -77,9 +77,9 @@ async function request(payload){active++;maxActive=Math.max(maxActive,active);ca
  const before=calls.length;manual.value=101;assert.equal(await applyManual(),undefined);manual.value=3;
  manual.unit=1;manual.value=1200;state.config.cal.valid=false;assert.equal(await applyManual(),undefined);
  assert.equal(calls.length,before);assert.deepEqual(toasts.at(-1),['rejected',true]);
- state.config.cal.valid=true;assert.equal(effUnit(),1);await applyManual();assert.deepEqual(calls.at(-1),{op:'manual',unit:1,value:1200});
+ state.config.cal.valid=true;ui.unit=1;assert.equal(effUnit(),1);await applyManual();assert.deepEqual(calls.at(-1),{op:'manual',unit:1,value:1200});
  // A failed command drops the local edit so the dial returns to the device value.
- state.config.manual_unit=0;state.config.manual=3;manual.unit=0;manual.value=40;manualDirty=true;failNext=true;
+ state.config.manual_unit=0;state.config.manual=3;manual.unit=0;manual.value=40;ui.unit=0;manualDirty=true;failNext=true;
  assert.equal(await applyManual(),false);assert.equal(manualDirty,false);assert.deepEqual(manual,{unit:0,value:3});
  // Polling may only overwrite the local value while no edit is pending.
  manualDirty=true;manual.value=77;syncManual({config:{manual_unit:1,manual:1200}});assert.deepEqual(manual,{unit:0,value:77});

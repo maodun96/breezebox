@@ -468,7 +468,7 @@ const valid=()=>!!state?.config.cal.valid,cal=()=>state.config.cal,maxR=()=>Math
 const enabledShown=()=>ui.opt.enable??state?.config.enabled,autoShown=()=>ui.opt.auto??state?.config.automatic;
 const manualMode=()=>!autoShown();
 const tempOk=()=>live()&&!state.temp_fault&&Number.isFinite(state.temperature);
-const effUnit=()=>valid()?manual.unit:0;
+const effUnit=()=>valid()?ui.unit:0;
 const enabledNow=()=>manualDirty&&manualMode()?manual.value>0:enabledShown();
 const canDrag=()=>live()&&!state.calibrating&&manualMode();
 const upt=s=>{const h=Math.floor(s/3600),m=Math.floor(s%3600/60);return h?`${h} ${t('hr')} ${m} ${t('min')}`:m?`${m} ${t('min')} ${s%60} ${t('sec')}`:`${s} ${t('sec')}`;};
@@ -617,8 +617,8 @@ function buildDial(){let tk='',bl='';for(let i=0;i<NT;i++){const a=(135+270*i/(N
  const ring=(id,cl,x)=>`<circle ${id?`id="${id}"`:''} class="${cl}" cx="160" cy="160" r="${R}" fill="none" stroke-width="14" stroke-linecap="round" transform="rotate(135 160 160)" ${x}/>`;
  $('dialWrap').insertAdjacentHTML('afterbegin',`<svg id="dial" viewBox="0 0 320 320" role="img"><defs><linearGradient id="dg" gradientUnits="userSpaceOnUse" x1="290" y1="0" x2="40" y2="0"><stop offset="0" style="stop-color:var(--accent)"/><stop offset="1" style="stop-color:var(--accent2)"/></linearGradient><filter id="dglow" x="-25%" y="-25%" width="150%" height="150%"><feGaussianBlur stdDeviation="8"/></filter><filter id="ksh" x="-80%" y="-80%" width="260%" height="260%"><feDropShadow dx="0" dy="2" stdDeviation="2.5" flood-color="#000" flood-opacity=".35"/></filter></defs><g>${tk}</g><circle class="d-disc" cx="160" cy="160" r="110"/><g transform="translate(160 160)"><g id="dBlades"><g class="d-blades">${bl}</g><circle class="d-hub" r="26"/></g></g>${ring('','d-track',`stroke-dasharray="${ARC} ${CIRC}"`)}${ring('dGlow','d-glow',`stroke="url(#dg)" filter="url(#dglow)" stroke-dasharray="0 ${CIRC}"`)}${ring('dArc','',`stroke="url(#dg)" stroke-dasharray="0 ${CIRC}"`)}<g id="dKnob" class="d-knob"><circle r="15" fill="#fff" filter="url(#ksh)"/><circle r="5" style="fill:var(--accent)"/></g></svg>`);
  $('minus').innerHTML=ic('minus',20,2.4);$('plus').innerHTML=ic('plus',20,2.4);$('pwr').innerHTML=ic('power',23,2.2);$('devIco').innerHTML=ic('fan',26);$('nameBtn').insertAdjacentHTML('beforeend',ic('pencil',16));$('peekChev').outerHTML=ic('chevR',15,2.4)}
-function dUnit(){return state.calibrating||!valid()?0:!enabledNow()?ui.unit:manualMode()?manual.unit:ui.unit}
-function dialVal(){if(state.calibrating)return state.output;if(!enabledNow())return 0;if(manualMode())return manual.value;return dUnit()?rpmFor(state.target):state.target}
+function dUnit(){return state.calibrating||!valid()?0:ui.unit}
+function dialVal(){if(state.calibrating)return state.output;if(!enabledNow())return 0;if(manualMode()){const u=dUnit();return manual.unit===u?manual.value:u?clamp(Math.round(rpmFor(manual.value)/25)*25,0,maxR()):Math.round(pwmFor(manual.value))}return dUnit()?rpmFor(state.target):state.target}
 let disp=0,spin=0,angle=0,last=performance.now(),lit=-2;const rm=matchMedia('(prefers-reduced-motion: reduce)');
 function frame(now){const dt=Math.min(.05,(now-last)/1000);last=now;requestAnimationFrame(frame);
  if(ui.tab!=='run')return;
@@ -642,7 +642,7 @@ function readout(u,v){let txt='',num='',unit='',sub='',tag='',cl='',sw=0;
  $('big').className='big '+(txt?'txt':cl);$('num').textContent=txt||num;$('unitLbl').textContent=txt?'':unit;$('sub').innerHTML=sub;$('sub').className='sub'+(sw?' warn':'');$('tag').textContent=tag;$('tag').className='tag';$('dial').setAttribute('aria-label',`${t('speed')}: ${txt||num+' '+unit}`)}
 function setFromPt(e,first){const r=$('dial').getBoundingClientRect(),dx=(e.clientX-r.left)*320/r.width-160,dy=(e.clientY-r.top)*320/r.height-160;if(first&&(Math.hypot(dx,dy)<95||Math.hypot(dx,dy)>170))return false;
  let a=Math.atan2(dy,dx)*180/Math.PI;if(a<0)a+=360;const rel=(a-135+360)%360,u=effUnit(),mx=u?maxR():100;
- const p=rel>270?(first?(rel>315?0:1):(manual.value>=mx/2?1:0)):rel/270;
+ const p=rel>270?(first?(rel>315?0:1):(dialVal()>=mx/2?1:0)):rel/270;
  manual.unit=u;manual.value=u?Math.round(p*mx/25)*25:Math.round(p*100);manualDirty=true;manualRevision++;return true}
 function bindDial(){const svg=$('dial');
  svg.addEventListener('touchstart',e=>{if(canDrag()&&setFromPt(e.touches[0],1))e.preventDefault()},{passive:false});
@@ -1178,10 +1178,7 @@ const A={
  mode:e=>{if(busyGuard())return;const a=e.dataset.m==='1';if(a===autoShown())return;setOpt('auto',a,v=>({op:'auto',value:v}))},
  preset:e=>{if(busyGuard())return;const v=+e.dataset.v;let unit=state.config.manual_unit&&valid()?1:0,value=unit?Math.round(rpmFor(v)/25)*25:v;if(unit&&value<=0){unit=0;value=v}manualDirty=false;setting('manual',()=>({op:'manual',unit,value}))},
  custom:()=>{if(customHeld){customHeld=false;return}if(busyGuard())return;const c=state.config;if(!c.custom)return toast(t('customHint'));manualDirty=false;setting('manual',()=>({op:'manual',value:c.custom,unit:c.custom_unit}))},
- swap:()=>{if(!live()||state.calibrating)return;if(!valid()){if(enabledShown())toast(t('needCal'));return}const c=state.config;
-  if(!enabledShown()){ui.unit=ui.unit?0:1;dkey='';paint();return}
-  if(manualMode()){const u=c.manual_unit?0:1,v=u?clamp(Math.round(rpmFor(c.manual)/25)*25,0,maxR()):Math.max(1,Math.round(pwmFor(c.manual)));manualDirty=false;setting('manual',()=>({op:'manual',unit:u,value:v}))}
-  else ui.unit=ui.unit?0:1;dkey='';paint()},
+ swap:()=>{if(!live()||state.calibrating)return;if(!valid()){if(enabledShown())toast(t('needCal'));return}ui.unit=ui.unit?0:1;dkey='';paint()},
  reconnect:()=>{retryBusy=true;paint();clearTimeout(pollTimer);if(!polling)poll()},
  cu:e=>{ui.cu=+e.dataset.v;paint()},
  nsel:e=>{ui.node=e.dataset.i!=null?+e.dataset.i:clamp(ui.node+ +e.dataset.v,0,draft.points.length-1);renderCurve()},
@@ -1240,7 +1237,7 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape'&&dl)closeDlg();const
 /* hold-to-repeat for -/+ */
 let hT=null,hI=null,hDirty=0;const stopHold=()=>{clearTimeout(hT);clearInterval(hI);hT=hI=null;if(hDirty===1)applyManual();else if(hDirty===2)saveCurve();hDirty=0};
 function hold(k,dv){if(k.length>1&&k[0]==='r')return ruleStep(k.slice(1),dv);if(k==='d'){if(hintToast())return false;if(!manualMode()){toast(t('autoLocked'));return false}
-  const u=effUnit(),st=u?25:1,mx=u?maxR():100,cur=enabledNow()?manual.value:0,v=clamp(Math.round(cur/st)*st+dv*st,0,mx);if(v===cur)return false;
+  const u=effUnit(),st=u?25:1,mx=u?maxR():100,cur=enabledNow()?dialVal():0,v=clamp(Math.round(cur/st)*st+dv*st,0,mx);if(v===cur)return false;
   manual.unit=u;manual.value=v;manualDirty=true;manualRevision++;hDirty=1;paint();return true}
  if(!live()||state.calibrating)return false;const D=draft.points,n=D[ui.node],t0=n[0],o0=n[1];
  if(k==='t')moveNode(D,ui.node,n[0]+dv,n[1]);else if(cuOn()){const r=displayCalRpm(rpmFor(n[1]))+dv*50;moveNode(D,ui.node,n[0],r<=0?0:clamp(Math.round(pwmFor(r)*10)/10,0,100))}else moveNode(D,ui.node,n[0],Math.round(n[1])+dv);

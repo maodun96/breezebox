@@ -646,7 +646,7 @@ check('U12 a failed command: the shown value goes back to the fan value (print_r
   assert.ok(page.includes("else if(!isCurve)toast(e.status?e.message:t('checkConn'),true)")); // the existing red toast reports it
 });
 check('rules 7.2 control page: dial, presets, custom, swap, power and manual / auto all go through setting(); only forms and one-off actions call send()',()=>{
-  for(const frag of ["setting('manual',()=>({op:'manual',unit,value}),{ok:","setting('manual',()=>({op:'manual',unit,value}))","setting('manual',()=>({op:'manual',value:c.custom,unit:c.custom_unit}))","setting('manual',()=>({op:'manual',unit:u,value:v}))","setOpt('enable',!enabledShown(),v=>({op:'enable',value:v}))","setOpt('auto',a,v=>({op:'auto',value:v}))","setting('custom',()=>({op:'custom',value:v,unit:u}))"])assert.ok(page.includes(frag),frag);
+  for(const frag of ["setting('manual',()=>({op:'manual',unit,value}),{ok:","setting('manual',()=>({op:'manual',unit,value}))","setting('manual',()=>({op:'manual',value:c.custom,unit:c.custom_unit}))","setOpt('enable',!enabledShown(),v=>({op:'enable',value:v}))","setOpt('auto',a,v=>({op:'auto',value:v}))","setting('custom',()=>({op:'custom',value:v,unit:u}))"])assert.ok(page.includes(frag),frag);
   for(const bad of ["send({op:'manual'","send({op:'enable'","send({op:'auto'","send({op:'custom'"])assert.ok(!page.includes(bad),bad);
   // what is left on send(): forms (rename, offset, printer set / remove, probes), confirmed or one-off actions (calibrate, cancel, language, prompt, reset) and ext_* commands
   const direct=[...page.matchAll(/\bsend\(\{op:'(\w+)'/g)].map(m=>m[1]);
