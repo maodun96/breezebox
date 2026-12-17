@@ -7,7 +7,7 @@
 html{background:var(--bg)}
 body{font:15px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Hiragino Sans GB","Microsoft YaHei","Noto Sans SC",Roboto,sans-serif;color:var(--ink);background:var(--bg);-webkit-font-smoothing:antialiased}
 button,input{font:inherit;color:inherit;background:none;border:0;cursor:pointer;-webkit-tap-highlight-color:transparent}
-button:disabled{cursor:default;opacity:.4}
+button:disabled,button[aria-disabled=true]{cursor:default;opacity:.4}
 :focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 .ic{display:block;flex:none}
 .n,.big,.tile b,.stepper b{font-variant-numeric:tabular-nums}
@@ -19,7 +19,7 @@ button:disabled{cursor:default;opacity:.4}
 .idt{min-width:0}
 .status{display:flex;align-items:center;gap:6px;font-size:12px;color:var(--muted);font-weight:500;height:16px;white-space:nowrap}
 .dot{width:7px;height:7px;border-radius:50%;background:var(--ok);flex:none}
-.dot.off{background:var(--faint)}.dot.warn{background:var(--warn)}.dot.sync{background:var(--accent);animation:pulse .8s infinite}
+.dot.off{background:var(--faint)}.dot.warn{background:var(--warn)}
 @keyframes pulse{50%{opacity:.25}}
 .dev-name{display:flex;align-items:center;gap:6px;font-size:22px;font-weight:700;letter-spacing:-.01em;max-width:100%}
 .dev-name span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -33,7 +33,7 @@ button:disabled{cursor:default;opacity:.4}
 .pwr.on{background:var(--accent);color:var(--accent-ink);box-shadow:0 10px 26px -8px var(--accent-glow)}
 .pwr:active{transform:scale(.93)}
 #banners{display:grid;gap:10px;margin-bottom:18px}#banners:empty{display:none}
-.banner{display:flex;gap:12px;align-items:center;padding:12px 12px 12px 14px;border-radius:18px;background:var(--warn-soft)}
+.banner{display:flex;gap:12px;align-items:center;padding:12px 12px 12px 14px;border-radius:14px;background:var(--warn-soft)}
 .banner>.ic{color:var(--warn)}
 .banner.info{background:var(--accent-soft)}.banner.info>.ic{color:var(--accent)}
 .banner.err{background:var(--danger-soft)}.banner.err>.ic{color:var(--danger)}
@@ -51,9 +51,9 @@ button:disabled{cursor:default;opacity:.4}
 .pill.warn{color:var(--warn);background:var(--warn-soft)}.pill.err{color:var(--danger);background:var(--danger-soft)}.pill.mute{color:var(--muted);background:var(--surface2)}
 .pill-btn{font-size:12px;font-weight:700;color:var(--accent-ink);background:var(--accent);padding:7px 12px;border-radius:999px;white-space:nowrap}
 .link{display:flex;align-items:center;gap:2px;font-size:13px;font-weight:600;color:var(--accent);white-space:nowrap}
-.note{font-size:12.5px;color:var(--muted);line-height:1.65;margin-top:12px}
-.btn{width:100%;height:50px;border-radius:16px;background:var(--accent);color:var(--accent-ink);font-weight:700;font-size:15px;margin-top:16px;display:flex;align-items:center;justify-content:center;gap:8px;transition:transform .1s}
-.btn:active{transform:scale(.98)}.btn.ghost{background:var(--surface2);color:var(--ink)}.btn.danger{background:var(--danger-soft);color:var(--danger)}
+.note{font-size:13px;color:var(--muted);line-height:1.55;margin-top:12px}
+.btn{width:100%;height:54px;border-radius:16px;background:var(--accent);color:var(--accent-ink);font-weight:700;font-size:15px;margin-top:16px;display:flex;align-items:center;justify-content:center;gap:8px;transition:transform .1s}
+.btn:active{transform:scale(.98)}.btn.ghost{background:var(--surface2);color:var(--ink)}.btn.danger{background:var(--danger-soft);color:var(--danger)}.ftog-r .red{color:var(--danger)}
 .pbar{height:8px;border-radius:4px;background:var(--surface2);overflow:hidden}
 .pbar i{display:block;height:100%;background:linear-gradient(90deg,var(--accent),var(--accent2));border-radius:4px;transition:width .3s}
 /* run */
@@ -86,15 +86,15 @@ button:disabled{cursor:default;opacity:.4}
 .ext-tag{display:inline-flex;align-items:center;padding:2px 7px;border-radius:999px;font-size:11px;font-weight:700;line-height:1.3;color:var(--accent);background:var(--accent-soft);margin-left:5px;vertical-align:middle}
 .ext-h{font-size:12px;font-weight:600;color:var(--muted);margin:14px 4px 8px;letter-spacing:.04em}
 .ext-card{border-radius:18px;background:var(--surface);overflow:hidden}
-.offset-row{display:flex;align-items:center;gap:8px;padding:12px 14px}.offset-label{flex:1;min-width:0}.offset-label b,.offset-label small{display:block}.offset-label small{color:var(--muted);font-size:12px;margin-top:4px}.offset-step{display:flex;align-items:center;gap:6px;flex:none}.offset-step button{width:36px;height:36px;border-radius:10px;background:var(--surface2);font-size:22px;touch-action:manipulation;user-select:none}.offset-step output{min-width:65px;text-align:center;font-weight:700;font-size:14px}.offset-preview{padding:12px 14px}.offset-preview span{display:block;color:var(--muted);font-size:13px;margin-top:4px}.offset-group{margin:18px 0 8px;font-size:13px;color:var(--muted);font-weight:600}
-.ext-card .row{min-height:48px;padding:8px 14px}
+.offset-row{display:flex;align-items:center;gap:8px;padding:12px 14px}.offset-label{flex:1;min-width:0}.offset-label b,.offset-label small{display:block}.offset-label small{color:var(--muted);font-size:12px;margin-top:4px}.offset-step{display:flex;align-items:center;gap:6px;flex:none}.offset-step button{width:36px;height:36px;border-radius:10px;background:var(--surface2);font-size:22px;touch-action:manipulation;user-select:none}.offset-step output{min-width:65px;text-align:center;font-weight:500;font-size:14px;font-variant-numeric:tabular-nums}.offset-preview{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:54px;padding:10px 14px;position:relative}.offset-preview+.offset-preview::before{content:"";position:absolute;top:0;left:14px;right:0;height:1px;background:var(--line)}.offset-preview b{font-size:15px;font-weight:500}.offset-preview span{color:var(--muted);font-size:14px;font-variant-numeric:tabular-nums;text-align:right}.offset-group{margin:18px 0 8px;font-size:12px;color:var(--muted);font-weight:600}
+.ext-card .row{min-height:54px;padding:10px 14px}
 .ext-card .row+.row::before{left:14px}
 .ext-pair{padding:7px 14px;border-radius:999px;background:var(--accent-soft);color:var(--accent);font-size:13px;font-weight:600;flex:none;white-space:nowrap}
 .ext-pair:disabled{background:var(--surface2);color:var(--muted);opacity:1}
 .ext-err{margin-top:12px;padding:10px 14px;border-radius:14px;background:var(--danger-soft);color:var(--danger);font-size:13px;line-height:1.5}
 .dlg-b .banner{margin-bottom:12px}
 .dlg-b .btn{margin-top:10px}
-.dim .dial-wrap,.dim .ctl{opacity:.4;pointer-events:none}
+.dim .dial-wrap,.dim .ctl{opacity:.4}
 .seg{position:relative;display:grid;grid-template-columns:1fr 1fr;height:56px;border-radius:28px;background:var(--surface2);padding:5px}
 .seg .ind{position:absolute;top:5px;bottom:5px;left:5px;width:calc(50% - 5px);border-radius:23px;background:var(--seg-ind);transition:transform .38s cubic-bezier(.3,.75,.2,1)}
 .seg[data-v="1"] .ind{transform:translateX(100%)}
@@ -232,12 +232,84 @@ details[open].card summary::after{content:"−"}
 .tile b{font-size:20px}
 }
 @keyframes up{from{transform:translateY(100%)}}
+/* settings menu, printer scene */
+.opt.dim .rt,.opt.dim .ck,.row.dim .ri,.row.dim .rt,.row.dim .rv{opacity:.4}
+.row.sel{background:var(--accent-soft)}.row.sel .rt{color:var(--accent);font-weight:600}.row.red .rt{color:var(--danger)}
+.sx .grp-lbl{margin:20px 8px 8px}.sx .grp-lbl:first-child{margin-top:0}
+.set{display:grid;grid-template-columns:272px minmax(0,1fr);gap:22px;align-items:start}
+.menu button.dim,.dimmed{opacity:.4}.snav .rt{white-space:nowrap}.snav .rv{max-width:50%}.snav{position:sticky;top:12px}.snav .row{min-height:50px;border-radius:14px}.snav .row+.row::before{display:none}.snav .card.grp{padding:6px}
+.pane-h{margin:2px 4px 16px}.pane-h h2{font-size:24px;letter-spacing:-.01em}.pane-h p{font-size:13px;color:var(--muted);margin-top:2px}
+.bgrid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px;align-items:start}
+.bcol{display:flex;flex-direction:column;gap:16px;min-width:0}
+.blk+.blk,.bgrid+.blk,.blk+.bgrid{margin-top:16px}
+.blk-h{display:flex;align-items:center;gap:12px;margin-bottom:14px}.blk-h .tx{flex:1;min-width:0}.blk-h b{display:block;font-size:17px}
+.blk.dz{box-shadow:inset 0 0 0 1.5px var(--danger-soft)}.blk.dz .ri{color:var(--danger);background:var(--danger-soft)}
+.narrowmax{max-width:600px}
+.blk .opts,.blk .ext-card{background:transparent;border:1px solid var(--line2);border-radius:16px}.blk .field{background:var(--surface2)}.blk .file{background:transparent}
+.sub-h{font-size:12px;color:var(--muted);font-weight:600;letter-spacing:.05em;margin:18px 6px 8px}
+.lk{color:var(--accent);font-weight:600;white-space:nowrap;font-size:inherit}
+.uhint{display:flex;align-items:center;gap:10px;margin-top:8px;padding:10px 12px;border-radius:14px;background:var(--warn-soft);font-size:13px}.uhint .t{flex:1}
+.cal2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:22px;align-items:start}
+.btns2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.opt.dim{cursor:pointer}
+.navb{height:48px;display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;margin:0 -10px}
+.navb .back{justify-self:start;display:flex;align-items:center;color:var(--accent);font-size:16px;height:44px;padding-right:8px;max-width:130px}.navb .back span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.navb h1{font-size:17px;font-weight:600;white-space:nowrap}.navb .act{justify-self:end;color:var(--accent);font-weight:600;font-size:16px;padding:0 10px;height:44px}
+@media(max-width:759px){#p-about{overflow:hidden}}
+.slin{animation:slin .36s cubic-bezier(.32,.72,0,1)}.slout{animation:slout .36s cubic-bezier(.32,.72,0,1)}
+@keyframes slin{from{transform:translateX(100%)}}@keyframes slout{from{transform:translateX(-28%);opacity:.4}}
+@media(prefers-reduced-motion:reduce){.slin,.slout{animation:none}}
+body.subpg .top .ident,body.subpg .top .hr,body.subpg #banners{display:none}body.subpg .top{height:0}
+.auto-card span.warn{color:var(--warn)}
+.pc-head{display:flex;align-items:center;gap:12px}
+.pc-ico{width:38px;height:38px;border-radius:12px;display:grid;place-items:center;background:var(--surface2);color:var(--ink);flex:none}
+.pc-t{flex:1;min-width:0}.pc-t b{font-size:15.5px;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.pc-t span{font-size:12.5px;color:var(--muted);display:flex;align-items:center;gap:6px;white-space:nowrap}
+.pcard{position:relative;padding:14px}
+.pbar.thin{height:4px;margin-top:12px}.pbar.warn i{background:var(--warn)}
+.fstrip{display:flex;align-items:center;gap:8px;margin-top:10px;padding:8px 12px;border-radius:12px;background:var(--surface2);font-size:13px;color:var(--muted);white-space:nowrap}
+.fstrip b{color:var(--ink);font-weight:600;font-variant-numeric:tabular-nums}.fstrip b.ours{color:var(--accent)}.fstrip .ar{color:var(--faint);font-weight:700}
+.more{width:32px;height:32px;border-radius:50%;display:grid;place-items:center;color:var(--muted);flex:none;margin-right:-4px}.more.on{background:var(--surface2);color:var(--ink)}
+.menu{position:absolute;top:56px;right:10px;z-index:6;width:220px;background:var(--surface);border-radius:14px;box-shadow:0 12px 40px -8px rgba(0,0,0,.35),0 0 0 1px var(--line2);padding:4px 0;overflow:hidden}
+.menu button{display:flex;align-items:center;gap:10px;width:100%;height:44px;padding:0 14px;font-size:14.5px;text-align:left}.menu button+button{border-top:1px solid var(--line)}.menu button span{flex:1}.menu button em{font-style:normal;font-size:12.5px;color:var(--muted)}.menu button.red{color:var(--danger)}
+.rules{padding:14px}.rl{display:flex;align-items:center;gap:8px}
+.rn{width:48px;flex:none;font-size:14.5px;font-weight:700}
+.seg3{flex:1;min-width:0;display:grid;grid-template-columns:1fr 1fr;gap:3px;padding:3px;border-radius:12px;background:var(--surface2);height:38px}
+.seg3 button{border-radius:9px;font-weight:600;font-size:13.5px;color:var(--muted)}.seg3 button.act{background:var(--surface);color:var(--ink);box-shadow:0 1px 3px rgba(0,0,0,.1)}
+[data-theme=dark] .seg3 button.act{background:var(--seg-ind)}
+.stp{display:flex;align-items:center;gap:2px;background:var(--surface2);border-radius:12px;padding:3px;height:38px;width:124px;flex:none}.stp.grow{flex:1;width:auto}
+.stp button{width:30px;height:32px;border-radius:9px;background:var(--surface);display:grid;place-items:center;font-weight:700;font-size:16px}
+.stp b{flex:1;min-width:0;text-align:center;font-size:14px;font-weight:600;font-variant-numeric:tabular-nums;white-space:nowrap}.stp.dis b{color:var(--faint)}
+.rd{font-size:12px;color:var(--muted);margin:5px 0 0 56px;line-height:1.45}.rsep{height:1px;background:var(--line);margin:12px 0}.rfoot{font-size:12px;color:var(--muted);margin-top:12px;padding-top:10px;border-top:1px solid var(--line)}
+@media(max-width:359px){.rl{flex-wrap:wrap;row-gap:6px}.rn{width:100%}.rd{margin-left:0}}
+.empty{text-align:center;padding:28px 20px 22px}.ebig{width:64px;height:64px;border-radius:20px;margin:0 auto 14px;display:grid;place-items:center;background:var(--accent-soft);color:var(--accent)}
+.empty b{display:block;font-size:17px}.empty p{font-size:13px;color:var(--muted);margin-top:6px;line-height:1.6}
+#p-print.one{grid-template-columns:minmax(0,1fr);max-width:520px;margin:30px auto 0}
+.lbl{display:block;font-size:12.5px;color:var(--muted);font-weight:600;margin:16px 2px 6px}
+.field.bad{box-shadow:inset 0 0 0 1.5px var(--danger)}.eye{color:var(--muted);display:grid;place-items:center;width:32px;height:32px}
+.dlg-b>p.help,.dlg-b>p.ferr{font-size:12.5px;margin:6px 2px 0;line-height:1.55}.dlg-b>p.ferr{color:var(--danger)}
+.found{margin-top:14px;border-radius:18px;background:var(--surface2);padding:12px 14px;display:flex;align-items:center;gap:12px}.found b{font-size:15px;display:block}.found span{font-size:12.5px;color:var(--muted);display:block}.found .pc-ico{background:var(--surface);width:40px;height:40px}
+.wait{text-align:center;padding:26px 0 8px}.wait b{display:block;font-size:16px;margin-top:14px}.wait span{display:block;font-size:13px;color:var(--muted);margin-top:4px}
+.spin{width:34px;height:34px;border-radius:50%;border:3px solid var(--surface2);border-top-color:var(--accent);margin:0 auto;animation:rot .9s linear infinite}.spin.sm{width:16px;height:16px;border-width:2px;margin:0;display:inline-block}
+.res{text-align:center;padding:18px 0 4px}.rbig{width:60px;height:60px;border-radius:50%;margin:0 auto 12px;display:grid;place-items:center}
+.rbig.ok{background:color-mix(in srgb,var(--ok) 15%,transparent);color:var(--ok)}.rbig.err{background:var(--danger-soft);color:var(--danger)}.rbig.warn{background:var(--warn-soft);color:var(--warn)}
+.res b{display:block;font-size:17px}.dlg-b .res p{font-size:13px;margin-top:6px;line-height:1.6;text-align:left}
+.sum{margin-top:14px;border-radius:16px;background:var(--surface2);padding:4px 14px}.sum div{display:flex;justify-content:space-between;gap:10px;padding:9px 0;font-size:13.5px}.sum div+div{border-top:1px solid var(--line)}.sum span{color:var(--muted)}
+.flist{margin-top:4px;border-radius:16px;background:var(--surface);padding:2px 12px}
+.ftog{display:flex;align-items:center;gap:12px;width:100%;min-height:54px;margin-top:14px;padding:12px 14px;border-radius:16px;background:var(--surface2);text-align:left}
+.ftog-t{flex:1;min-width:0}.ftog-t b{display:block;font-size:15px;font-weight:500}.ftog-t small{display:block;font-size:12.5px;color:var(--muted);margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ftog-r{display:flex;align-items:center;gap:6px;flex:none;font-size:13px;color:var(--muted)}.ftog-r .ic{transition:transform .2s}.ftog.on .ftog-r .ic{transform:rotate(180deg)}
+.fi{display:flex;align-items:center;gap:12px;min-height:54px;position:relative;width:100%;text-align:left}.fi+.fi::before{content:"";position:absolute;top:0;left:34px;right:0;height:1px;background:var(--line)}
+.cb{width:22px;height:22px;border-radius:7px;border:2px solid var(--faint);flex:none;display:grid;place-items:center;color:var(--accent-ink)}.cb.on{background:var(--accent);border-color:var(--accent)}
+.fi .t{flex:1;min-width:0}.fi .t b{display:block;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.fi .t small{display:block;font-size:11.5px;color:var(--muted)}.fi .v{font-size:14px;font-variant-numeric:tabular-nums;color:var(--muted);white-space:nowrap}
+.mono{font-family:ui-monospace,Menlo,monospace;font-size:13.5px}
+.picksum{display:flex;gap:8px;align-items:flex-start;font-size:12.5px;color:var(--muted);margin:10px 2px 0;line-height:1.55}
+@media(max-width:999px){.bgrid,.cal2{grid-template-columns:minmax(0,1fr)}}
 .card.grp,.card.rows{padding:4px 0}.card.pts{padding:6px}
 @media(max-width:380px){.tab{font-size:10.5px}.stepper b{min-width:76px;font-size:19px}.pre{padding:0 5px}.pre b{font-size:12px}.pre span{font-size:11px}.pre .r{font-size:10px}}
 </style></head><body>
 <div class="wrap">
 <header class="top">
-<div class="ident"><span class="dev-ico" id="devIco"></span><div class="idt"><div class="status" id="status"></div><button class="dev-name" id="nameBtn" data-a="rename"><span id="nameTxt"></span></button></div></div>
+<div class="ident"><span class="dev-ico" id="devIco"></span><div class="idt"><div class="status" id="status"></div><button class="dev-name" id="nameBtn" data-a="set" data-v="name"><span id="nameTxt"></span></button></div></div>
 <nav class="tabs" role="tablist" id="tabs"></nav>
 <div class="hr"><button class="pwr" id="pwr" data-a="power"></button></div>
 </header>
@@ -250,7 +322,8 @@ details[open].card summary::after{content:"−"}
 </div></div>
 <div class="col">
 <div class="card ctl"><div class="seg" id="seg"><i class="ind"></i><button data-a="mode" data-m="0" id="mManual"></button><button data-a="mode" data-m="1" id="mAuto"></button></div><div class="mode-box" id="modeBox"></div></div>
-<div class="card dk"><div class="card-h"><div><b data-t="curve"></b><span id="peekSub"></span></div><button class="link" data-a="go" data-v="curve"><span data-t="edit"></span><i id="peekChev"></i></button></div><svg id="peek" class="graph"></svg></div>
+<div class="card dk" id="peekCard"><div class="card-h"><div><b data-t="curve"></b><span id="peekSub"></span></div><button class="link" data-a="go" data-v="curve"><span data-t="edit"></span><i id="peekChev"></i></button></div><svg id="peek" class="graph"></svg></div>
+<div class="dk" id="peekPr" hidden></div>
 <div class="card rows dk" id="sumRows"></div>
 </div>
 </section>
@@ -258,17 +331,14 @@ details[open].card summary::after{content:"−"}
 <div class="card"><div class="card-h"><div><b data-t="curve"></b><span id="curveSub"></span></div><div class="h-act" id="curveAct"></div></div><svg id="graph" class="graph"></svg><p class="note" id="curveNote"></p></div>
 <div class="col"><div class="card" id="nodeCard"></div><div class="card pts" id="ptList"></div><div class="banner err" id="curveErr" hidden></div></div>
 </section>
-<section class="panel" id="p-cal" role="tabpanel" aria-labelledby="tab-cal" hidden>
-<div class="card" id="calMain"></div>
-<div class="col"><div class="card" id="calRes"></div><p class="note" data-t="pctNote"></p></div>
-</section>
-<section class="panel" id="p-about" role="tabpanel" aria-labelledby="tab-about" hidden><div class="col" id="aboutA"></div><div class="col" id="aboutB"></div></section>
+<section class="panel" id="p-print" role="tabpanel" aria-labelledby="tab-curve" hidden><div class="col" id="prA"></div><div class="col" id="prB"></div></section>
+<section id="p-about" role="tabpanel" aria-labelledby="tab-about" hidden></section>
 </main></div>
 <div id="layer"></div><div id="toast" role="status" aria-live="polite"></div>
 <script>
 'use strict';
 const $=id=>document.getElementById(id),clamp=(v,a,b)=>Math.max(a,Math.min(b,v)),fmt=n=>Number.isFinite(n)?Math.round(n).toLocaleString('en-US'):'—',esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
-const IC={power:'<path d="M12 2v10"/><path d="M18.4 6.6a9 9 0 1 1-12.77.04"/>',chevR:'<path d="m9 18 6-6-6-6"/>',chevL:'<path d="m15 18-6-6 6-6"/>',
+const IC={power:'<path d="M12 2v10"/><path d="M18.4 6.6a9 9 0 1 1-12.77.04"/>',chevR:'<path d="m9 18 6-6-6-6"/>',chevL:'<path d="m15 18-6-6 6-6"/>',chevD:'<path d="m6 9 6 6 6-6"/>',
 fan:'<circle cx="12" cy="12" r="9.5"/><circle cx="12" cy="12" r="1.5"/><path d="M12 10.5c.4-2-.4-3.5-2.4-4.3M10.5 12c-2-.4-3.5.4-4.3 2.4M12 13.5c-.4 2 .4 3.5 2.4 4.3M13.5 12c2 .4 3.5-.4 4.3-2.4"/>',
 spline:'<circle cx="19" cy="5" r="2"/><circle cx="5" cy="19" r="2"/><path d="M5 17A12 12 0 0 1 17 5"/>',sliders:'<path d="M21 4h-7M10 4H3M21 12h-9M8 12H3M21 20h-5M12 20H3M14 2v4M8 10v4M16 18v4"/>',
 thermo:'<path d="M14 4v10.54a4 4 0 1 1-4 0V4a2 2 0 0 1 4 0Z"/>',drop:'<path d="M12 22a7 7 0 0 0 7-7c0-2-1-3.9-3-5.5s-3.5-4-4-6.5c-.5 2.5-2 4.9-4 6.5C6 11.1 5 13 5 15a7 7 0 0 0 7 7z"/>',
@@ -281,12 +351,12 @@ refresh:'<path d="M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8M21 3v5h-5M2
 alert:'<circle cx="12" cy="12" r="10"/><path d="M12 8v4M12 16h.01"/>',x:'<path d="M18 6 6 18M6 6l12 12"/>',swap:'<path d="m21 16-4 4-4-4M17 20V4M3 8l4-4 4 4M7 4v16"/>',
 hand:'<path d="M18 11V6a2 2 0 0 0-4 0M14 10V4a2 2 0 0 0-4 0v2M10 10.5V6a2 2 0 0 0-4 0v8"/><path d="M18 8a2 2 0 1 1 4 0v6a8 8 0 0 1-8 8h-2c-2.8 0-4.5-.86-5.99-2.34l-3.6-3.6a2 2 0 0 1 2.83-2.82L7 15"/>',
 auto:'<path d="M12 3v3M18.36 5.64l-2.12 2.12M21 12h-3M18.36 18.36l-2.12-2.12M12 18v3M7.76 16.24l-2.12 2.12M6 12H3M7.76 7.76 5.64 5.64"/>',
-rotate:'<path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/>',pulse:'<path d="M22 12h-4l-3 9L9 3l-3 9H2"/>'};
+rotate:'<path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/>',run:'<path d="M4.5 12a7.5 7.5 0 0 1 13.2-4.9M19.5 12a7.5 7.5 0 0 1-13.2 4.9"/><path d="M18 3.5v4h-4M6 20.5v-4h4"/>',info:'<circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.5"/>',scene:'<rect x="3" y="4" width="8" height="7" rx="1.5"/><rect x="13" y="4" width="8" height="7" rx="1.5"/><rect x="3" y="13" width="18" height="7" rx="1.5"/>',card:'<rect x="3" y="5" width="18" height="14" rx="2.5"/><path d="M7 10h6M7 14h10"/>',printer:'<rect x="3" y="3" width="18" height="18" rx="2.5"/><path d="M3 8h18M9 8v5h6V8M12 13v3M8 19h8"/>',more:'<circle cx="5" cy="12" r="1.6" fill="currentColor"/><circle cx="12" cy="12" r="1.6" fill="currentColor"/><circle cx="19" cy="12" r="1.6" fill="currentColor"/>',eye:'<path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>',lock:'<rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/>',search:'<circle cx="11" cy="11" r="6"/><path d="M20 20l-4.5-4.5M8.5 8.5l5 5M13.5 8.5l-5 5"/>',pulse:'<path d="M22 12h-4l-3 9L9 3l-3 9H2"/>'};
 const ic=(n,s=20,w=2,c='ic')=>`<svg class="${c}" width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round">${IC[n]}</svg>`;
 let resetRequested=false,resetNote='';
 let state,lang='zh',draft=null,dirty=false,curveRev=0,curveSaving=false,curveQueued=false,curveFail='',curveTimer=null,online=null,manualDirty=false,promptDismissed=false,commandEpoch=0,commandsPending=0,commandQueue=Promise.resolve(),manualRevision=0;
 let rebooting=null,uploading=false,polling=false,pollTimer=0,retryBusy=false,graphDrag=false,graphMoved=false,dragging=false,dkey='',theme='sys';
-const manual={unit:0,value:0},ui={tab:'run',node:0,cu:0,unit:0};
+const manual={unit:0,value:0},ui={tab:'run',node:0,cu:0,unit:0,sel:'run',stack:['root'],nameDraft:'',file:null,up:null,menu:false,ruleDraft:null,ruleRev:0,anim:'',opt:{}};
 const t=k=>words[lang][k]||k;
 const colon=()=>lang==='en'?': ':'：';
 let toastTimer;
@@ -306,14 +376,28 @@ async function request(payload){
 function send(payload,onSuccess){
  if(resetRequested)return Promise.resolve(false);
  const epoch=++commandEpoch,isCurve=payload.op==='config'&&!!payload.config?.points;commandsPending++;paint();
- const operation=commandQueue.then(async()=>{try{const next=await request(payload);const ok=onSuccess?onSuccess(next)!==false:true;if(epoch===commandEpoch){render(next);if(ok&&!payload.op?.startsWith('ext_')&&payload.op!=='sensor_offset')toast(t('saved'));}return ok;}catch(e){if(epoch===commandEpoch){if(state)render(state);if(payload.op?.startsWith('ext_')){extUI.error=e.extError||'network';paint()}else if(payload.op==='sensor_offset'){offsetUI.error=e.status===400?'busy':'network';paint()}else if(!isCurve)toast(e.message,true);}return false;}finally{commandsPending--;paint();}});
+ const operation=commandQueue.then(async()=>{try{const next=await request(payload);const ok=onSuccess?onSuccess(next)!==false:true;if(epoch===commandEpoch)render(next);return ok;}catch(e){if(epoch===commandEpoch){if(state)render(state);if(payload.op?.startsWith('ext_')){extUI.error=e.extError||'network';paint()}else if(payload.op==='sensor_offset'){offsetUI.error=e.status===400?'busy':'network';paint()}else if(!isCurve)toast(e.status?e.message:t('checkConn'),true);}return false;}finally{commandsPending--;paint();}});
  commandQueue=operation;return operation;
 }
+/* The one entry for settings that take effect at once (rules section 3 / 7.2): print_rule, the curve and the single-choice pages all go through it.
+   One command per setting in flight; a newer value replaces an older one that is still waiting; delay>0 waits that long after the last change. */
+function setting(key,make,o={}){
+ const Q=ui.sq||(ui.sq={}),q=Q[key]||(Q[key]={timer:0,busy:false,make:null,o:null,w:[]});
+ const go=()=>{
+  q.timer=0;if(q.busy||!q.make)return Promise.resolve(false);
+  q.busy=true;const m=q.make,oo=q.o,ws=q.w;q.make=null;q.w=[];
+  return send(m(),oo.ok).then(ok=>{ws.forEach(r=>r(ok));q.busy=false;if(q.timer)return ok;if(q.make)return go();oo.done?.(ok);return ok});
+ };
+ const result=new Promise(r=>q.w.push(r));
+ q.go=go;q.make=make;q.o=o;clearTimeout(q.timer);q.timer=0;
+ if(o.delay){q.timer=setTimeout(go,o.delay);return result}
+ go();return result;
+}
+const flushSetting=key=>{const q=ui.sq?.[key];if(q?.timer){clearTimeout(q.timer);return q.go()}};
 function syncManual(s){if(manualDirty)return;manual.unit=s.config.manual_unit;manual.value=s.config.manual;}
 function loadDraft(){draft={points:state.config.points.map(p=>[...p])};dirty=false;curveFail='';}
 function pointsEqual(a,b){return Array.isArray(a)&&Array.isArray(b)&&a.length===b.length&&a.every((p,i)=>Array.isArray(p)&&Array.isArray(b[i])&&p[0]===b[i][0]&&Math.abs(p[1]-b[i][1])<.05);}
 function markCurveEdit(){dirty=true;curveRev++;curveFail='';clearTimeout(curveTimer);curveTimer=null;}
-function scheduleCurveSave(delay=250){clearTimeout(curveTimer);curveTimer=setTimeout(()=>{curveTimer=null;saveCurve();},delay);}
 function saveCurve(){
  clearTimeout(curveTimer);curveTimer=null;
  if(!draft||!dirty)return Promise.resolve(true);
@@ -325,11 +409,11 @@ function saveCurve(){
  const rev=curveRev;
  curveSaving=true;curveQueued=false;curveFail='';paint();
  let matched=false;
- return send({op:'config',config:{curve_unit:0,points}},next=>{
+ return setting('curve',()=>({op:'config',config:{curve_unit:0,points}}),{ok:next=>{
   matched=pointsEqual(next?.config?.points,points);
   if(matched&&rev===curveRev){dirty=false;curveFail='';}
   return matched;
- }).then(ok=>{
+ }}).then(ok=>{
   curveSaving=false;
   const done=ok&&matched;
   if(!done&&rev===curveRev){curveFail='curveSaveFail';if(ui.tab!=='curve')toast(t('curveSaveFail'),true);}
@@ -376,76 +460,110 @@ function calibrationText(s){
  const readings=Array.isArray(s.cal_readings)?` · ${t('recentRpm')}: ${s.cal_readings.map(r=>Number.isFinite(r)?Math.round(r):'—').join(', ')}`:'';
  return `${t(s.cal_error)}${context}${s.cal_retry?` · ${t('retrying')} ${s.cal_retry}/3`:''}${readings}`;
 }
-const live=()=>online===true&&!resetRequested;
+const live=()=>online===true&&!resetRequested&&!rebooting&&!uploading;
+/* why the controls are locked, as the key of the hint to show ('' = not locked) */
+const lockHint=()=>uploading?'fwWait':(resetRequested||rebooting)?'restartWait':online!==true?'offlineEdit':state?.calibrating?'calWait':'';
+const hintToast=()=>{const h=lockHint();if(h)toast(t(h),h==='offlineEdit');return !!h};
 const valid=()=>!!state?.config.cal.valid,cal=()=>state.config.cal,maxR=()=>Math.floor(cal().rpm[10]/25)*25;
-const manualMode=()=>!state.config.automatic;
+const enabledShown=()=>ui.opt.enable??state?.config.enabled,autoShown=()=>ui.opt.auto??state?.config.automatic;
+const manualMode=()=>!autoShown();
 const tempOk=()=>live()&&!state.temp_fault&&Number.isFinite(state.temperature);
 const effUnit=()=>valid()?manual.unit:0;
-const enabledNow=()=>manualDirty&&manualMode()?manual.value>0:state.config.enabled;
+const enabledNow=()=>manualDirty&&manualMode()?manual.value>0:enabledShown();
 const canDrag=()=>live()&&!state.calibrating&&manualMode();
 const upt=s=>{const h=Math.floor(s/3600),m=Math.floor(s%3600/60);return h?`${h} ${t('hr')} ${m} ${t('min')}`:m?`${m} ${t('min')} ${s%60} ${t('sec')}`:`${s} ${t('sec')}`;};
 /* i18n: 'zh|en' */
-const W={title:'智能风扇控制器|Smart Fan Controller',tRun:'运行状态|Status',tCurve:'自动温控|Auto Control',tCal:'风扇校准|Calibration',tAbout:'关于设备|Device',
-online:'已连接|Connected',offShort:'离线|Offline',offT:'与设备的连接已中断|Connection to the device lost',offline:'离线，读数可能已过期|Offline — readings may be stale',offS:'读数可能已过期，正在自动重试…|Readings may be stale. Retrying automatically…',retry:'重试|Retry',sync:'同步中…|Syncing…',
+const W={title:'智能风扇控制器|Smart Fan Controller',tRun:'运行状态|Status',tCurve:'自动|Auto',tCal:'风扇校准|Fan Calibration',tAbout:'设置|Settings',
+online:'已连接|Connected',offShort:'离线|Offline',offT:'与设备的连接已中断|Connection to the device lost',offline:'离线，读数可能已过期|Offline — readings may be stale',offS:'读数可能已过期，正在自动重试…|Readings may be stale. Retrying automatically…',retry:'重试|Retry',
 rebooting:'设备重启中|Device restarting',rebootS:'重启完成后自动重新连接|The page reconnects when the device is back',
-manual:'手动|Manual',auto:'自动|Auto',fanOff:'已关闭|Off',calPending:'待校准|Not calibrated',followCurve:'自动 · 跟随曲线|AUTO · CURVE',calibrating:'校准中|Calibrating',calTag:'校准中|CALIBRATING',
-actual:'实测|Actual',needCal:'按转速调节需先校准|Calibrate to use RPM',stopTag:'停转|STOPPED',
-quiet:'静音|Quiet',std:'标准|Standard',full:'全速|Full',custom:'自定义|Custom',customUnset:'未设置|Not set',customHint:'先调好转速，再长按这里保存|Set a speed first, then press and hold here to save',customOff:'先开启风扇并调好转速|Turn the fan on and set a speed first',customSaved:'已存为自定义|Saved as custom',customCleared:'已清除自定义|Custom cleared',autoRun:'按温控曲线运行|Following the curve',tempNow:'室温|Temp',speedNow:'风速|speed',
-curve:'温控曲线|Temperature curve',edit:'编辑|Edit',switchAuto:'切换到自动|Switch to auto',autoOn:'自动运行中|Auto running',autoOff:'风扇已关闭|Fan off',
-node:'节点|Point',nodes:'个节点|points',temp:'温度|Temperature',speed:'风速|Speed',dragHint:'拖动圆点，或用 −/+ 微调|Drag a point or fine-tune with −/+',add:'添加节点|Add point',remove:'删除|Remove',
+manual:'手动|Manual',auto:'自动|Auto',fanOff:'已关闭|Off',calPending:'待校准|Calibration needed',followCurve:'自动 · 跟随曲线|Auto · Following curve',calibrating:'校准中|Calibrating',calTag:'校准中|Calibrating',
+actual:'实测|Actual',needCal:'按转速调节需先校准|Calibrate to use RPM',stopTag:'停转|Off',
+quiet:'静音|Quiet',std:'标准|Standard',full:'全速|Full Speed',custom:'自定义|Custom',customUnset:'未设置|Not set',customHint:'先调好转速，再长按这里保存|Set a speed, then touch and hold here to save it.',customOff:'先开启风扇并调好转速|Turn on the fan and set its speed first.',customSaved:'已存为自定义|Saved as custom',customCleared:'已清除自定义|Custom setting cleared',autoRun:'按温控曲线运行|Follow Fan curve',tempNow:'室温|Room Temperature',speedNow:'风速|Fan Speed',
+curve:'温控曲线|Fan curve',edit:'编辑|Edit',switchAuto:'切换到自动|Switch to Auto',autoOn:'自动运行中|Running automatically',autoOff:'风扇已关闭|Fan off',
+node:'节点|Point',nodes:'个节点|points',temp:'温度|Temperature',speed:'风速|Fan Speed',dragHint:'拖动圆点，或用 −/+ 微调|Drag a point or fine-tune with −/+',add:'添加节点|Add Point',remove:'删除|Remove',
 curveSaveFail:'曲线未保存，修改已保留|Curve not saved. Changes retained.',saved:'已保存|Saved',
 noRoom:'两个节点之间需留出至少 1℃ 的空位（最多 10 个节点）|Leave a free whole degree between two points (max 10 points)',
 curveHelp:'温度越高，风速不能越低；百分比与转速依照校准表近似换算。|Higher temperatures never use lower speeds. % and RPM are converted approximately from calibration.',
-calAdvice:'校准建议|Calibration guidance',minimum:'最低转速|Minimum speed',max:'最高转速|Maximum speed',
-calibration:'风扇校准|Fan calibration',calSub:'测量最低稳转档与转速表|Measures minimum stable output and RPM table',notCal:'未校准|Not calibrated',calibrated:'已校准|Calibrated',calError:'校准错误|Calibration error',
-calibrate:'校准风扇|Calibrate fan',recal:'重新校准|Recalibrate',cancel:'取消|Cancel',cancelCal:'取消校准|Cancel calibration',calCancelled:'已取消校准，保留旧结果|Calibration cancelled; previous result kept',calDone:'校准完成|Calibration complete',
+calAdvice:'校准建议|Calibration guidance',minimum:'最低转速|Minimum RPM',max:'最高转速|Maximum RPM',
+calibration:'风扇校准|Fan Calibration',notCal:'未校准|Not calibrated',calibrated:'已校准|Calibrated',calError:'校准错误|Calibration error',
+calibrate:'校准风扇|Calibrate fan',recal:'重新校准|Recalibrate',cancel:'取消|Cancel',cancelCal:'取消校准|Cancel Calibration',calCancelled:'已取消校准，保留旧结果|Calibration cancelled; previous result kept',calDone:'校准完成|Calibration complete',
 measuredMinimum:'实测最低稳转输出|Measured lowest stable output',autoRaised:'运行中已自动提高最低档 {n}%|Minimum raised automatically by {n}% during use',
-calStepsS:'①满速检查转速信号；②从满速逐档降低，测转速表并找到最低稳转档；③在最低档复核 10 秒。约 2 分钟，过程中风扇会加速、减速和停转。|1. Check the speed signal at full speed. 2. Step down from full speed to measure the RPM table and find the lowest stable output. 3. Verify that output for 10 seconds. About 2 minutes; the fan speeds up, slows down and stops.',
+calStepsS:'测量风扇最低和最高转速，约 2 分钟，期间风扇会变速并停转。|Measures the fan\'s minimum and maximum speeds. Takes about 2 minutes; the fan will speed up, slow down, and stop.',
 pctNote:'百分比说明：控制和曲线里的百分比是换算后的档位，0% 关，1% 对应风扇最低稳转档，100% 满速；校准结果里的百分比是实际输出给风扇的 PWM 占空比。|About percentages: percentages in control and curves are a scale — 0% is off, 1% is the fan’s lowest stable speed, 100% is full speed. Percentages in calibration results are the actual PWM duty sent to the fan.',
 calRes:'校准结果|Calibration result',rpmTable:'转速表 · 输出 → 转速|RPM table · output → RPM',calKeep:'关闭网页不会中断校准；完成前保留旧的校准结果。|Closing this page does not stop calibration; the previous result is kept until it finishes.',
-signal:'检查转速信号|Checking speed signal',rpm_table:'测量转速表|Measuring RPM table',verify:'复核最低档|Verifying minimum',saving:'保存结果|Saving',
+signal:'检查转速信号|Checking RPM signal',rpm_table:'测量转速表|Measuring RPM table',verify:'复核最低档|Verifying minimum speed',saving:'保存结果|Saving results',
 output:'输出|Output',calWaiting:'本档等待|Waiting',seconds:'秒|s',retrying:'重试|Retry',recentRpm:'最近转速|Recent RPM',failedAt:'失败位置|Failed at',
-no_rpm:'没有转速信号，请检查接线|No speed signal. Check the wiring.',save_failed:'保存失败，请重试|Save failed. Try again.',calibration_timeout:'校准超时，请重试|Calibration timed out. Try again.',invalid_calibration:'校准结果无效，已保留原设置|Invalid result. Previous settings kept.',
+no_rpm:'没有转速信号，请检查接线|No RPM signal. Check the wiring.',save_failed:'保存失败，请重试|Save failed. Try again.',calibration_timeout:'校准超时，请重试|Calibration timed out. Try again.',invalid_calibration:'校准结果无效，已保留原设置|Invalid calibration. Previous settings retained.',
 calFailed:'校准失败|Calibration failed',keptOld:'已保留旧的校准结果。检查风扇 4-pin 接线后可重试。|The previous calibration is kept. Check the 4-pin connection and retry.',
 recalibrateLow:'旧校准未记录低速实测值，请重新校准以获得可靠的低速对应关系。|Recalibrate to measure reliable low-speed values; the previous calibration did not record them.',
 calRequired:'需要先校准，才能获得可靠的百分比与转速对应关系。|Calibrate first to obtain a reliable percentage-to-speed mapping.',
-calSuggest:'建议先校准风扇|Calibrate your fan first',calSuggestS:'校准后可显示对应转速、按 RPM 调节|Unlocks RPM readouts and RPM-based control',goCal:'去校准|Calibrate',view:'查看|View',
-confirmCalT:'开始校准风扇？|Start fan calibration?',confirmCal:'校准将改变风扇转速并进行停转、满速测试。完成前保留旧的校准结果。|Calibration will stop the fan and test full speed. The previous result is kept until it finishes.',startCal:'开始校准|Start',
-firstHelp:'建议先校准风扇，测量最低稳转档和转速表。过程中会加速、减速和停转。也可稍后校准，先使用百分比曲线。转速模式必须校准。|Calibrate to measure the lowest stable output and RPM table. The fan speeds up, slows down and stops. You can skip for now and use percentage curves; RPM mode requires calibration.',later:'稍后校准|Later',
-tempFault:'温度传感器失联|Temperature sensor lost',tempFaultS:'自动温控无法读取温度，请检查传感器连线|Automatic control cannot read the temperature; check the sensor wiring',rpmFault:'转速反馈异常|RPM feedback abnormal',rpmFaultS:'可能停转或反馈断线，请检查风扇与 4-pin 接线|Fan stopped or tachometer disconnected; check the 4-pin cable',saveFault:'保存失败|Save failed',saveFaultS:'设置未能写入存储，重启后可能丢失|Settings could not be stored and may be lost on restart',configFault:'配置错误|Configuration invalid',configFaultS:'存储的配置无效，已使用默认值|Stored configuration is invalid; defaults are in use',
-busy:'校准中，仅可取消或关闭风扇|Calibrating: only cancel or switch off is allowed',rejected:'设备拒绝操作：请检查参数或校准状态|Command rejected: check values or calibration state',autoLocked:'自动模式由曲线调节，切到手动即可拖动|Auto follows the curve; switch to manual to adjust',
-gDevice:'设备|Device',deviceName:'设备名称|Device name',renameDevice:'保存名称|Save name',nameNote:'名称保存在控制器中，网页、App 和 Home Assistant 同步显示。|Stored on the controller and shown in the web page, App and Home Assistant.',
-language:'语言|Language',langT:'更改语言并重启？|Change language and restart?',languageHelp:'切换语言后设备会重启，以更新 HA 名称。OLED 始终中文。|Language changes restart the device to refresh HA names. OLED remains Chinese.',restart:'更改并重启|Change & restart',
-power:'上电行为|Power-on behavior',restore:'恢复上次状态|Restore last state',restoreS:'通电后保持断电前的开关与模式|Keeps the state from before power loss',off:'始终关闭|Always off',offS2:'通电后保持关闭，需要手动开启|Stays off until switched on',autoPower:'开启自动温控|Enable automatic',autoPowerS:'通电后直接按温控曲线运行|Runs the curve right after power-up',powerNote:'设置停电恢复或重新插电后的风扇状态。|What the fan does after power returns.',
-appearance:'外观|Appearance',sys:'跟随系统|System',light:'浅色|Light',dark:'深色|Dark',appNote:'外观只保存在此浏览器。|Saved in this browser only.',
-gFw:'固件|Firmware',version:'固件版本|Firmware',update:'固件升级|Firmware update',updateHelp:'上传本设备对应的 OTA 文件。升级会重启设备，请勿断电。|Upload the matching OTA image. The device will restart. Do not disconnect power.',chooseFile:'选择 .bin 文件|Choose a .bin file',upload:'上传升级|Upload update',uploading:'正在上传|Uploading',unconfirmed:'上传已完成，设备可能正在重启，结果尚未确认。重新连接后请核对固件版本。|Upload finished. The controller may be restarting; the result is not confirmed. Check the firmware version after it reconnects.',updated:'升级完成，设备已重启|Update complete; device restarted',
-network:'网络信息|Network',wifiState:'Wi-Fi 连接|Wi-Fi connection',disconnected:'未连接|Disconnected',ssid:'Wi-Fi 名称|Wi-Fi name',ip:'IP 地址|IP address',wifiSignal:'信号强度|Signal strength',gateway:'网关|Gateway',mac:'MAC 地址|MAC address',ap:'设备热点|Device hotspot',apOn:'已开启|On',apOff:'未开启|Off',pending:'设备暂未提供|Not provided',
-networkHelp:'网页连接表示当前浏览器能否联系设备；Wi-Fi 连接表示设备是否已接入路由器。|Web connection shows browser reachability; Wi-Fi connection shows whether the device is connected to a router.',
-diag:'运行数据|Diagnostics',webConn:'网页连接|Web connection',pwm:'PWM 输出|PWM output',uptime:'运行时间|Uptime',heap:'可用内存|Free memory',
-factoryReset:'恢复出厂设置|Factory reset',resetHelp:'清除 Wi-Fi、设备名称、校准、温控曲线、手动目标、上电行为、语言和其他设备设置。风扇关闭后重启，固件版本不变。之后连接设备热点，在 192.168.4.1 重新配网；App 的设备列表和外观不受影响。|Erase Wi-Fi, device name, calibration, curve, manual targets, power-on behavior, language and other device settings. The fan stops and restarts. Firmware stays installed. Join the device hotspot and open 192.168.4.1 to reconnect. App device lists and appearance are unchanged.',
-resetT:'确定恢复出厂设置？|Factory reset?',resetConfirm:'此操作会清除 Wi-Fi、名称、校准、曲线和全部设备设置，关闭风扇并重启，需要重新配网。当前固件和 App 本地数据不变。此操作不能撤销。|This erases Wi-Fi, name, calibration, curves and all device settings, stops the fan and restarts. Wi-Fi setup is required again. Firmware and local App data stay unchanged. This cannot be undone.',
+calSuggest:'建议先校准风扇|Calibrate Your Fan',calSuggestS:'校准后可显示对应转速、按 RPM 调节|Unlocks RPM readouts and RPM-based control',goCal:'去校准|Calibrate',view:'查看|View',
+confirmCalT:'开始校准风扇？|Start fan calibration?',confirmCal:'校准将改变风扇转速并进行停转、满速测试。完成前保留旧的校准结果。|Calibration will stop the fan and test full speed. The previous result is kept until it finishes.',startCal:'开始校准|Start Calibration',
+
+tempFault:'温度传感器失联|Temperature sensor disconnected',tempFaultS:'自动温控无法读取温度，请检查传感器连线|Automatic control cannot read the temperature; check the sensor wiring',rpmFault:'转速反馈异常|RPM feedback abnormal',rpmFaultS:'可能停转或反馈断线，请检查风扇与 4-pin 接线|Fan stopped or tachometer disconnected; check the 4-pin cable',saveFault:'保存失败|Save failed',saveFaultS:'设置未能写入存储，重启后可能丢失|Settings could not be stored and may be lost on restart',configFault:'配置错误|Configuration invalid',configFaultS:'存储的配置无效，已使用默认值|Stored configuration is invalid; defaults are in use',
+busy:'校准中，仅可取消或关闭风扇|Calibrating: only cancel or switch off is allowed',rejected:'设备拒绝操作：请检查参数或校准状态|Command rejected: check values or calibration state',autoLocked:'自动模式由曲线调节，切到手动即可拖动|Auto mode follows the curve. Switch to manual to drag.',
+gDevice:'设备|Device',sName:'名称|Name',save:'保存|Save',nameSaving:'正在保存…|Saving…',
+language:'设备语言|Device Language',langT:'更改语言并重启？|Change language and restart?',languageHelp:'切换语言后设备会重启，以更新 HA 名称。OLED 始终中文。|Language changes restart the device to refresh HA names. OLED remains Chinese.',restart:'更改并重启|Change and Restart',
+power:'上电行为|On power-up',restore:'恢复上次状态|Restore previous state',restoreS:'恢复断电前状态|Restores state before power loss',off:'始终关闭|Always off',offS2:'保持关闭|Stays off',autoPower:'开启自动模式|Turn on automatic mode',autoPowerS:'自动按温控曲线运行|Follows the fan curve automatically',
+appearance:'外观|Appearance',sys:'跟随系统|System',light:'浅色|Light',dark:'深色|Dark',
+back:'返回|Back',uploadT:'上传后风扇会重启，是否继续？|The fan will restart after uploading. Continue?',uploadM:'请勿断电，不要关闭网页。|Do not disconnect power or close this page.',uploadGo:'上传并重启|Upload and Restart',version:'固件版本|Firmware',sFw:'固件更新|Firmware Update',updateHelp:'上传 OTA 固件文件，升级期间请勿断电。|Upload an OTA firmware file. Do not disconnect power during update.',chooseFile:'选择 .bin 文件|Choose a .bin file',upload:'上传升级|Upload update',uploading:'正在上传|Uploading',unconfirmed:'上传已完成，设备可能正在重启，结果尚未确认。重新连接后请核对固件版本。|Upload finished. The controller may be restarting; the result is not confirmed. Check the firmware version after it reconnects.',updated:'升级完成，设备已重启|Update complete; device restarted',
+network:'网络|Network',wifiState:'Wi-Fi 连接|Wi-Fi connection',disconnected:'未连接|Not connected',ssid:'Wi-Fi 名称|Wi-Fi name',ip:'IP 地址|IP address',wifiSignal:'信号强度|Signal',gateway:'网关|Gateway',mac:'MAC 地址|MAC address',ap:'设备热点|Device hotspot',apOn:'已开启|On',apOff:'未开启|Off',pending:'设备暂未提供|Not provided',
+devInfo:'设备信息|Device Information',webConn:'网页连接|Web connection',pwm:'PWM 输出|PWM output',uptime:'运行时间|Uptime',heap:'可用内存|Free memory',
+factoryReset:'恢复出厂设置|Factory Reset',resetHelp:'清除设备全部设置并重启，固件保留，之后需重新配网。|Erases all device settings and restarts the fan. Firmware stays installed; setup will be required again.',
+resetT:'确定恢复出厂设置？|Factory reset?',resetConfirm:'将清除设备全部设置并重启，需重新配网，此操作无法撤销。|This erases all device settings and restarts the fan. Setup will be required again. This cannot be undone.',
 resetAccepted:'恢复请求已接受。设备将关闭风扇、清除设置并重启；随后请连接 breezebox- 后接设备编号的热点，访问 192.168.4.1 配网。|Reset request accepted. The fan will stop, erase settings and restart. Then join the breezebox- hotspot ending with the device ID and open 192.168.4.1 to set up Wi-Fi.',resetDone:'已恢复出厂设置|Factory reset in progress',
 resetUncertain:'未能确认恢复结果。请检查设备是否已进入配网热点；不要直接把网络中断当作恢复成功。|Reset result could not be confirmed. Check for the device setup hotspot; a lost connection alone does not prove success.',
-strong:'强|Strong',fair:'中|Fair',weak:'弱|Weak',sec:'秒|s',min:'分|m',hr:'小时|h',close:'关闭|Close',connecting:'连接中…|Connecting…',invalid:'点位需为2～10个；温度须为0～50整数且不能重复，风速须在有效范围内。|Use 2–10 distinct whole-degree temperatures from 0 to 50 and valid speeds.',descending:'温度升高时，风速只能保持或增加，请调整倒挂的点位。|Speed must stay the same or increase as temperature rises.',resetFailed:'设备清除设置失败，请检查设备。|The device could not erase its settings. Please check the device.',updateFailed:'升级失败，设备保持当前固件|Update failed; the device keeps its current firmware',uploadFailed:'上传失败，请重试|Upload failed. Please try again.',installing:'上传完成，设备正在安装并重启…|Upload complete. The device is installing and restarting…'};
+strong:'强|Strong',fair:'中|Fair',weak:'弱|Weak',sec:'秒|s',min:'分|m',hr:'小时|h',close:'关闭|Close',connecting:'连接中…|Connecting…',invalid:'点位需为2～10个；温度须为0～50整数且不能重复，风速须在有效范围内。|Use 2–10 distinct whole-degree temperatures from 0 to 50 and valid speeds.',descending:'温度升高时，风速只能保持或增加，请调整倒挂的点位。|Speed must stay the same or increase as temperature rises.',resetFailed:'设备清除设置失败，请检查设备。|The device could not erase its settings. Please check the device.',updateFailed:'升级失败，设备保持当前固件|Update failed; the device keeps its current firmware',uploadFailed:'上传失败，请重试|Upload failed. Please try again.',installing:'上传完成，设备正在安装并重启…|Upload complete. The device is installing and restarting…',
+sRun:'运行方式|Behavior',sAbout:'关于设备|About Device',sCal:'校准|Calibration',gThis:'本页面|This page',usage:'使用场景|Usage',gen:'通用|General',prn:'3D 打印机|3D printer',srcT:'温度来源|Temperature source',offsetT:'温湿度偏移|Sensor Offset',
+nameIntro:'名称保存在设备中。|Saved on the device.',
+usageGen:'按温控曲线运转|Follows the fan curve',usagePrn:'跟随 3D 打印机|Follows your 3D printer',
+usageNoPrinter:'还没添加打印机，自动模式下风扇会停转。|No printer added yet. The fan stays off in Auto mode.',addShort:'去添加 ›|Add ›',usageGoto:'打印机在「自动」页添加和设置。|Add and set up the printer on the Auto tab.',toAuto:'去「自动」页 ›|Go to Auto ›',
+autoPowerP:'自动按打印机运行|Follows the printer automatically',
+srcLostP:'3D 打印机场景下自动模式按打印机运行，不受影响。|In 3D printer usage, Auto mode follows the printer and is not affected.',srcLostG:'开启自动模式时将满速 100% 保护。|Auto mode runs at 100% for safety.',
+srcBuiltin:'内置传感器|Built-in sensor',srcExt:'外置传感器|External sensor',srcLostT:'外置已失联|Sensor lost',srcLow:'电量低|Low battery',
+fwBusy:'风扇校准中，完成后才能上传。|Fan calibration is running. Upload once it finishes.',calRun:'校准进行中。|Calibration in progress.',
+langIntro:'切换设备网页与 Home Assistant 显示语言（修改后会重启设备）。|Sets the language for the device web page and Home Assistant. The device restarts after a change.',
+actualRpm:'实测转速|Measured RPM',
+offlineEdit:'设备离线，连上后才能修改|Device is offline. Reconnect to change this.',checkConn:'请检查设备连接|Check the device connection.',restartWait:'设备正在重启，请稍后|The device is restarting. Please wait.',fwWait:'固件更新中，请稍后|Updating firmware. Please wait.',fwUpdating:'固件更新中|Updating firmware',calWait:'风扇校准中，请稍后再试|Calibrating. Try again later.',maxFans:'最多选 8 个|Up to 8 fans',calBusyReset:'风扇校准中，暂不能恢复出厂|Fan calibration is running. Factory reset is unavailable.',
+srcNeedBind:'请先在下方搜索添加外置传感器|Scan below to add an external sensor first',
+autoRunP:'按打印机运行|Following printer',followPrinter:'自动 · 3D 打印机|Auto · 3D printer',
+pPrinting:'打印中|Printing',pAfter:'打完后|After print',pIdle:'空闲|Idle',pOff:'离线|Offline',pLoad:'读取中|Loading',
+printed:'已打印 {n}%|{n}% printed',left:'还剩 {m} 分钟|{m} min left',leftOff:'还剩 {m} 分钟，照常计时|{m} min left, timer continues',waiting:'等待打印|Waiting for a print',noReach:'连不上打印机|Can\'t reach the printer',reading:'正在读取…|Reading…',
+pFan:'打印机风扇|Printer fan',ourFan:'本风扇|This fan',stopped:'停转|Off',follow:'跟随|Follow',fixed:'固定|Fixed',
+rdFollow:'打印机风扇 {o}；它停转时本风扇也停|Printer fan {o}. Stops when it stops',rdFixed:'按 {n}% 运转|Runs at {n}%',rdAfter:'按 {p}% 再转 {m} 分钟，然后停转|Runs at {p}% for {m} min, then stops',rdAfter0:'打印一结束就停转|Stops as soon as the print ends',
+rFoot:'空闲或打印机离线时，风扇停转。|The fan is off when idle or when the printer is offline.',nMin:'{n} 分钟|{n} min',noExtra:'不额外运行|No extra run',
+pSet:'打印机设置|Printer settings',fansToFollow:'选择跟随的风扇|Fans to follow',nSel:'已选 {n} 个|{n} selected',noneSel:'未选择|None selected',changePrinter:'更换打印机|Change printer',removePrinter:'移除打印机|Remove printer',
+noPrinter:'还没添加打印机|No printer added',noPrinterS:'添加后，打印时风扇自动运转，打完后再转一会儿。<br>没添加前，自动模式下风扇停转。|Once added, the fan runs while printing and a while after.<br>Until then, it stays off in Auto mode.',addPrinter:'添加打印机|Add printer',usageNow:'当前使用场景：3D 打印机。可在设置里改回「通用」。|Usage: 3D printer. You can switch back to General in Settings.',
+ipHelp:'风扇控制器和打印机要在同一个局域网。IP 地址在打印机屏幕的网络设置里能看到。|The fan controller and printer must be on the same local network. Find the IP address in the network settings on the printer screen.',ipLabel:'打印机 IP 地址|Printer IP address',ipEg:'例如 192.168.1.50|e.g. 192.168.1.50',ipBad:'请输入 IP 地址，例如 192.168.1.50（不支持主机名）|Enter an IP address, e.g. 192.168.1.50 (host names aren\'t supported)',next:'下一步|Next',
+looking:'正在查找打印机…|Looking for the printer…',upTo15:'最多约 15 秒|Up to about 15 s',
+fansHelp:'打印时本风扇跟着所选风扇转，请按实际情况勾选。|While printing, this fan follows the selected fans. Pick the ones that match your printer.',fansPick:'已选 {n} 个。选了多个时取其中最大值，现在是 {x}%。|{n} selected. With several, the fastest one is used (now {x}%).',refresh5:'转速每 5 秒刷新一次|Speeds refresh every 5 s',
+found:'找到打印机|Printer found',needCode:'需要访问码|Access code needed',accCode:'访问码|Access code',serial:'序列号|Serial number',serialPh:'打印机序列号|Printer serial number',codeHelp:'访问码和序列号都能在打印机屏幕的网络设置里看到。|Find the access code and serial number in the network settings on the printer screen.',connect:'连接|Connect',connPrinter:'正在连接打印机…|Connecting to the printer…',
+added:'已添加 {n}|{n} added',addedHelp:'运行状态页选「自动」时按这些设置运转，可以在「自动」页修改。|These settings apply when Status is set to Auto. Change them on the Auto tab.',doneFollow:'跟随打印机风扇 {o}|Following printer fan {o}',doneFixed:'固定 {n}%|Fixed {n}%',
+eNf:'找不到打印机|Printer not found',eNfS:'{ip} 没有回应。请确认打印机已开机，IP 地址正确，并且和风扇控制器连在同一个局域网。|{ip} did not respond. Check that the printer is on, the IP address is right, and it\'s on the same network as the fan controller.',editIp:'修改 IP|Edit IP',
+eNs:'这台打印机暂不支持|This printer isn\'t supported yet',eNsS:'能连到 {ip}，但识别不出是哪种打印机。目前只支持部分打印机的局域网接口。|Reached {ip}, but couldn\'t identify the printer type. Only some printers\' local network interfaces are supported.',
+eCode:'连接被拒绝|Connection refused',eCodeS:'打印机拒绝了连接。请先检查访问码是否正确；访问码没错的话，再试试在打印机上打开「仅局域网模式」。|The printer refused the connection. Check the access code first. If it\'s right, try turning on LAN-only mode on the printer.',refill:'重新填写|Edit',
+eNofan:'没有找到可跟随的风扇|No fans to follow',eNofanS:'已连上 {n}，但它没有报告任何风扇，暂时不能添加。|Connected to {n}, but it reports no fans, so it can\'t be added.',recheck:'重新检测|Check again',
+rmT:'移除打印机？|Remove printer?',rmS:'移除 {n} 后，自动模式下风扇不再跟随打印机，会停转。打印中、打完后的设置会保留。|After removing {n}, the fan no longer follows the printer and stays off in Auto mode. Printing and After print settings are kept.',rm:'移除|Remove',
+lineFollow:'打印中 · 跟随打印机风扇 {o} · {n}%|Printing · Following printer fan {o} · {n}%',lineFixed:'打印中 · 固定 · {n}%|Printing · Fixed · {n}%',lineAfter:'打完后 · 还剩 {m} 分钟 · {n}%|After print · {m} min left · {n}%',lineIdle:'空闲 · 等待打印|Idle · Waiting for a print',linePrinterOff:'打印机离线|Printer offline',lineReading:'正在读取打印机…|Reading printer…',lineNone:'还没添加打印机|No printer added',pOnline:'在线|Online',done:'完成|Done'};
 const words={zh:{},en:{}};for(const[k,v]of Object.entries(W)){const p=v.split('|');words.zh[k]=p[0];words.en[k]=p[1]??p[0]}
 
 /* end i18n */
 /* ---- rendering helpers ---- */
 let pressing=false;/* hold DOM rebuilds while a button is pressed so the click lands on the same element */
-const setH=(el,h)=>{if(el._h!==h&&!(pressing&&el.contains(pressing))){el._h=h;el.innerHTML=h}};
+const setH=(el,h)=>{const a=document.activeElement;if(el._h!==h&&!(pressing&&el.contains(pressing))&&!(a?.tagName==='INPUT'&&a.type!=='file'&&el.contains(a))){el._h=h;el.innerHTML=h}};
 document.addEventListener('pointerdown',e=>{pressing=e.target.closest('[data-a]')||false},true);
 addEventListener('pointerup',()=>setTimeout(()=>pressing=false,0),true);
-const TABS=[['run','fan','tRun'],['curve','spline','tCurve'],['cal','target','tCal'],['about','sliders','tAbout']];
+const TABS=[['run','fan','tRun'],['curve','spline','tCurve'],['about','sliders','tAbout']];
 function translate(){document.documentElement.lang=lang==='en'?'en':'zh-CN';document.querySelectorAll('[data-t]').forEach(e=>e.textContent=t(e.dataset.t));
- $('tabs').innerHTML=TABS.map(([k,i,l])=>`<button class="tab" role="tab" id="tab-${k}" aria-controls="p-${k}" data-a="go" data-v="${k}" aria-selected="${ui.tab===k}" tabindex="${ui.tab===k?0:-1}">${ic(i,20)}<span>${t(l)}</span></button>`).join('');
- $('mManual').innerHTML=ic('hand',18)+t('manual');$('mAuto').innerHTML=ic('auto',18)+t('auto');$('dial').setAttribute('aria-label',t('speed'));$('nameBtn').setAttribute('aria-label',t('deviceName'));$('pwr').setAttribute('aria-label',t('power'));$('minus').setAttribute('aria-label','-');$('plus').setAttribute('aria-label','+');}
+ $('tabs').innerHTML=TABS.map(([k,i,l])=>`<button class="tab" role="tab" id="tab-${k}" aria-controls="p-${k}" data-a="tab" data-v="${k}" aria-selected="${ui.tab===k}" tabindex="${ui.tab===k?0:-1}">${ic(i,20)}<span>${t(l)}</span></button>`).join('');
+ $('mManual').innerHTML=ic('hand',18)+t('manual');$('mAuto').innerHTML=ic('auto',18)+t('auto');$('dial').setAttribute('aria-label',t('speed'));$('nameBtn').setAttribute('aria-label',t('sName'));$('pwr').setAttribute('aria-label',t('power'));$('minus').setAttribute('aria-label','-');$('plus').setAttribute('aria-label','+');}
 function render(s){
  if(resetRequested){
   if(s.error==='factory_reset_failed'){resetRequested=false;resetNote='resetFailed';}
   else return;
  }
  const previousLang=lang,previousCal=JSON.stringify(state?.config.cal);
- if(typeof dl!=='undefined'&&dl?.offset&&offsetSupported(s)&&!offsetDirty()&&!offsetUI.saving){offsetUI.temp=Math.round(s.config.temp_offset*10);offsetUI.hum=Math.round(s.config.humidity_offset)}
+ if(typeof offsetOpen!=='undefined'&&offsetOpen()&&offsetSupported(s)&&!offsetDirty()&&!offsetUI.saving){offsetUI.temp=Math.round(s.config.temp_offset*10);offsetUI.hum=Math.round(s.config.humidity_offset)}
  state=s;online=true;lang=s.config.english?'en':'zh';
  if(previousLang!==lang)translate();
  if(rebooting&&(rebooting.sawOffline||Date.now()-rebooting.at>45000)){const done=rebooting.done;rebooting=null;if(done)toast(t(done)+(done==='unconfirmed'&&state.version?' '+t('version')+': '+state.version:''),done==='unconfirmed');}
@@ -455,31 +573,38 @@ function render(s){
  if(previousCal&&previousCal!==JSON.stringify(s.config.cal)&&!valid())ui.cu=0,ui.unit=0;
  paint();
 }
-function paint(){
+/* Buttons that are grey because of the lock (not because a value is at its limit) get aria-disabled instead of disabled, so a press can still say why.
+   Not touched: the ⋯ menu items (R1), the banner buttons and the popup. */
+function lockSweep(){
+ document.querySelectorAll('[data-lk]').forEach(b=>{b.removeAttribute('aria-disabled');b.removeAttribute('data-lk');b.disabled=true});
+ if(!lockHint())return;
+ document.querySelectorAll('button:disabled').forEach(b=>{if(b.closest('.menu,#banners,#layer'))return;b.disabled=false;b.setAttribute('aria-disabled','true');b.dataset.lk='1'});
+}
+function paint(){paintCore();lockSweep()}
+function paintCore(){
  const on=live(),c=state?.config;
- const [cls,txt]=resetRequested?['off',t('resetDone')]:online===null?['off',t('connecting')]:!online?(rebooting?['warn',t('rebooting')]:['off',t('offShort')]):state.calibrating?['warn',`${t('calibrating')} ${Math.round(state.progress)}%`]:commandsPending?['sync',t('sync')]:['',`${t('online')} · ${state.ip||'—'}`];
+ const [cls,txt]=resetRequested?['off',t('resetDone')]:uploading?['warn',t('fwUpdating')]:online===null?['off',t('connecting')]:!online?(rebooting?['warn',t('rebooting')]:['off',t('offShort')]):state.calibrating?['warn',`${t('calibrating')} ${Math.round(state.progress)}%`]:['',`${t('online')} · ${state.ip||'—'}`];
  setH($('status'),`<i class="dot ${cls}"></i>${esc(txt)}`);
  const hasName=!!state;$('nameTxt').textContent=hasName?(state.name||'PWM 风扇'):t('title');document.title=state?.name||t('title');
- $('devIco').className='dev-ico'+(on&&c.enabled?'':' off');$('pwr').className='pwr'+(on&&c.enabled?' on':'');$('pwr').disabled=!on;$('pwr').setAttribute('aria-pressed',String(!!(on&&c.enabled)));
+ const en=enabledShown();$('devIco').className='dev-ico'+(on&&en?'':' off');$('pwr').className='pwr'+(on&&en?' on':'');$('pwr').disabled=!on;$('pwr').setAttribute('aria-pressed',String(!!(on&&en)));
+ if(state)PR=decodePrinter(state);
  document.querySelectorAll('.tab').forEach(b=>{const a=b.dataset.v===ui.tab;b.setAttribute('aria-selected',String(a));b.tabIndex=a?0:-1});
- TABS.forEach(([k])=>$('p-'+k).hidden=ui.tab!==k);
+ const pm=printerOn();TABS.forEach(([k])=>$('p-'+k).hidden=ui.tab!==k||(k==='curve'&&pm));$('p-print').hidden=ui.tab!=='curve'||!pm;
+ document.body.classList.toggle('subpg',ui.tab==='about'&&narrow()&&ui.stack.length>1);
  banners();
  $('p-run').classList.toggle('dim',!on);
  if(!state)return;
- if(ui.tab==='run')renderRun();else if(ui.tab==='curve')renderCurve();else if(ui.tab==='cal')renderCal();else renderAbout();
- if(dl?.external){if(state.ext_status?.supported!==true)closeDlg(true);else renderExt();}
- if(dl?.offset){if(!offsetSupported(state))closeDlg(true);else renderOffset();}
- if(c.automatic&&!c.cal.valid&&!c.prompt_seen&&!state.calibrating&&!promptDismissed&&!dl&&online)firstPrompt(false);
+ if(ui.tab==='run')renderRun();else if(ui.tab==='curve')pm?renderPrint():renderCurve();else renderSettings();
+ if(pf)pfRender();
 }
 function bn(k,i,b,s,btn){return `<div class="banner ${k}">${ic(i,22)}<div class="bn-main"><b>${b}</b>${s?`<span>${s}</span>`:''}</div>${btn||''}</div>`}
 function banners(){let h='';
  if(resetRequested)h=bn('info','refresh',t('resetDone'),t('resetAccepted'));
  else if(online===false)h=rebooting?bn('info','refresh',t('rebooting'),t('rebootS')):bn('','alert',t('offT'),t('offS'),`<button class="bn-btn" data-a="reconnect" ${retryBusy?'disabled':''}>${retryBusy?'…':t('retry')}</button>`);
  else if(state){
-  if(state.calibrating&&ui.tab!=='cal')h+=bn('info','target',`<span id="bnCT"></span>`,`<span id="bnCS"></span><div class="pbar"><i id="bnCB"></i></div>`,`<button class="bn-btn" data-a="go" data-v="cal">${t('view')}</button>`);
-  else if(state.cal_error&&ui.tab!=='cal')h+=bn('err','alert',`${t('calFailed')} · ${t(state.cal_error)}`,t('keptOld'),`<button class="bn-btn" data-a="go" data-v="cal">${t('view')}</button>`);
+  if(state.calibrating&&ui.tab==='run')h+=bn('info','target',`<span id="bnCT"></span>`,`<span id="bnCS"></span><div class="pbar"><i id="bnCB"></i></div>`,`<button class="bn-btn" data-a="set" data-v="fancal">${t('view')}</button>`);
   if(state.temp_fault)h+=bn('err','alert',t('tempFault'),t('tempFaultS'));
-  if(!valid()&&!state.calibrating&&!state.cal_error&&(ui.tab==='run'||ui.tab==='curve'||ui.tab==='cal'))h+=bn('info','target',t('calSuggest'),t('calSuggestS'),`<button class="bn-btn" data-a="go" data-v="cal">${t('goCal')}</button>`);
+  if(ui.tab==='run'&&!valid()&&!state.calibrating&&!state.config.prompt_seen&&!promptDismissed)h+=bn('info','target',t('calSuggest'),state.cal_error?esc(calibrationText(state)):t('calSuggestS'),`<button class="bn-btn" data-a="set" data-v="fancal">${t('goCal')}</button><button class="x" data-a="dismissCal" aria-label="${t('close')}">${ic('x',16,2.4)}</button>`);
   const F=[['rpm_fault','rpmFault'],['save_fault','saveFault'],['config_fault','configFault']].filter(([f])=>state[f]).map(x=>x[1]);
   if(F.length)h+=bn('','alert',F.map(t).join(' · '),F.length>1?F.map(k=>t(k+'S')).join('；'):t(F[0]+'S'));}
  setH($('banners'),h);
@@ -507,12 +632,12 @@ function frame(now){const dt=Math.min(.05,(now-last)/1000);last=now;requestAnima
  const l=sh?Math.round(p*(NT-1)):-1;if(l!==lit){document.querySelectorAll('.d-tick').forEach((e,i)=>e.classList.toggle('on',i<=l));lit=l}
  readout(u,dragging?v:Math.round(u?disp/25:disp)*(u?25:1))}
 function readout(u,v){let txt='',num='',unit='',sub='',tag='',cl='',sw=0;
- if(!live()){txt=rebooting?t('rebooting'):online===null?t('connecting'):t('offShort');sub=`<b>—</b>`}
+ if(!live()){txt=uploading?t('fwUpdating'):(rebooting||resetRequested)?t('rebooting'):online===null?t('connecting'):t('offShort');sub=`<b>—</b>`}
  else if(!enabledNow()&&!state.calibrating){txt=t('fanOff');sub=valid()?`<b>0</b> ${u?'RPM':'%'}${ic('swap',14)}`:t('calPending')}
  else{const pct=u?pwmFor(v):v,rp=`${t('actual')} <b>${fmt(state.rpm)}</b> RPM`;
   if(u){num=fmt(v);unit='RPM';cl='rpm';sub=`${Math.round(pct)}% · ${rp}`}else{num=Math.round(v);unit='%';sub=rp}
   sub=`<i class="live"></i>`+sub+(valid()&&!state.calibrating?ic('swap',14):'');sw=state.rpm_fault;
-  if(state.calibrating)tag=t('calTag');else if(!manualMode())tag=t('followCurve');else if(v<=0)tag=t('stopTag')}
+  if(state.calibrating)tag=t('calTag');else if(!manualMode())tag=t(printerOn()?'followPrinter':'followCurve');else if(v<=0)tag=t('stopTag')}
  const k=[txt,num,unit,sub,tag,cl,sw,lang].join('|');if(k===dkey)return;dkey=k;
  $('big').className='big '+(txt?'txt':cl);$('num').textContent=txt||num;$('unitLbl').textContent=txt?'':unit;$('sub').innerHTML=sub;$('sub').className='sub'+(sw?' warn':'');$('tag').textContent=tag;$('tag').className='tag';$('dial').setAttribute('aria-label',`${t('speed')}: ${txt||num+' '+unit}`)}
 function setFromPt(e,first){const r=$('dial').getBoundingClientRect(),dx=(e.clientX-r.left)*320/r.width-160,dy=(e.clientY-r.top)*320/r.height-160;if(first&&(Math.hypot(dx,dy)<95||Math.hypot(dx,dy)>170))return false;
@@ -521,7 +646,7 @@ function setFromPt(e,first){const r=$('dial').getBoundingClientRect(),dx=(e.clie
  manual.unit=u;manual.value=u?Math.round(p*mx/25)*25:Math.round(p*100);manualDirty=true;manualRevision++;return true}
 function bindDial(){const svg=$('dial');
  svg.addEventListener('touchstart',e=>{if(canDrag()&&setFromPt(e.touches[0],1))e.preventDefault()},{passive:false});
- svg.addEventListener('pointerdown',e=>{if(!live())return;if(state.calibrating)return toast(t('busy'),true);if(!manualMode())return toast(t('autoLocked'));if(!setFromPt(e,1))return;dragging=true;svg.setPointerCapture(e.pointerId);paint()});
+ svg.addEventListener('pointerdown',e=>{if(hintToast())return;if(!manualMode())return toast(t('autoLocked'));if(!setFromPt(e,1))return;dragging=true;svg.setPointerCapture(e.pointerId);paint()});
  svg.addEventListener('pointermove',e=>{if(dragging){setFromPt(e,0);renderRun()}});
  const end=()=>{if(!dragging)return;dragging=false;applyManual()};svg.addEventListener('pointerup',end);svg.addEventListener('pointercancel',end)}
 function applyManual(){
@@ -529,21 +654,23 @@ function applyManual(){
  if(!Number.isFinite(value)||value<0||value>(unit?maxR():100))return toast(t('rejected'),true);
  if(unit===1&&!state.config.cal.valid)return toast(t('needCal'),true);
  const revision=manualRevision;
- return send({op:'manual',unit,value},()=>{if(revision===manualRevision)manualDirty=false;}).then(ok=>{if(!ok&&revision===manualRevision){manualDirty=false;syncManual(state);paint();}return ok;});
+ return setting('manual',()=>({op:'manual',unit,value}),{ok:()=>{if(revision===manualRevision)manualDirty=false;}}).then(ok=>{if(!ok&&revision===manualRevision){manualDirty=false;syncManual(state);paint();}return ok;});
 }
 /* ---- run panel ---- */
 function renderRun(){const c=state.config,on=live();
  $('dialWrap').classList.toggle('locked',!canDrag());
- $('seg').dataset.v=+c.automatic;$('mManual').className=c.automatic?'':'act';$('mAuto').className=c.automatic?'act':'';
+ const au=autoShown();$('seg').dataset.v=+au;$('mManual').className=au?'':'act';$('mAuto').className=au?'act':'';
  const tv=tempOk()?Math.round(state.temperature):null;
  setH($('env'),`${ic('thermo',15,2,'ic t')}<span class="${tempOk()||!on?'':'warn'}">${tv==null?'—':tv+'°C'}</span><i></i>${ic('drop',15,2,'ic h')}<span>${on&&Number.isFinite(state.humidity)?Math.floor(state.humidity+0.5)+'%':'—'}</span>${extTag()?`<span class="ext-tag">${extTag()}</span>`:''}`);
  const cur=manualMode()?(manual.unit&&valid()?pwmFor(manual.value):manual.value):-1,en=enabledNow();
  const cv=c.custom,cu=c.custom_unit,cr=valid()?cu?cv:rpmFor(cv):0;
  setH($('modeBox'),manualMode()?`<div class="presets">${[['quiet',25],['std',50],['full',100]].map(([k,v])=>{const rp=valid()?rpmFor(v):0;return `<button class="pre${en&&Math.abs(cur-v)<.6?' act':''}" data-a="preset" data-v="${v}"><b>${t(k)}</b><span>${v}%${rp>0?`<em> · </em><span class="r">${fmt(displayCalRpm(rp,v===100))} RPM</span>`:''}</span></button>`}).join('')}<button class="pre${en&&cv>0&&manual.unit===cu&&Math.abs(manual.value-cv)<.6?' act':''}" data-a="custom"><b>${t('custom')}</b><span>${cv?cu?`${fmt(cv)} RPM`:`${cv}%`:t('customUnset')}${cr>0?`<em> · </em><span class="r">${fmt(displayCalRpm(cr))} RPM</span>`:''}</span></button></div>`
-  :`<button class="auto-card" data-a="go" data-v="curve">${spark(76,44)}<div class="ac-t"><b>${t('autoRun')}</b><span>${autoLine()}</span></div>${ic('chevR',18)}</button>`);
- {const q=c.points;$('peekSub').textContent=`${q.length} ${t('nodes')} · ${q[0][0]}–${q.at(-1)[0]}°C → ${Math.round(q[0][1])}–${Math.round(q.at(-1)[1])}%`}if(!graphDrag)drawCurve($('peek'),c.points,0);
+  :`<button class="auto-card" data-a="go" data-v="curve">${printerOn()?`<div class="pc-ico">${ic('printer',22,1.8)}</div>`:spark(76,44)}<div class="ac-t"><b>${t(printerOn()?'autoRunP':'autoRun')}</b><span class="${printerOn()&&/off/.test(printerPhase(PR))?'warn':''}">${printerOn()?esc(printerLine(PR,state.target)):autoLine()}</span></div>${ic('chevR',18)}</button>`);
+ const pm=printerOn();$('peekCard').hidden=pm;$('peekPr').hidden=!pm;
+ if(pm){const k=printerPhase(PR);setH($('peekPr'),k==='none'?`<div class="card"><div class="card-h" style="margin:0;align-items:center"><b>${t('noPrinter')}</b><button class="link" data-a="go" data-v="curve">${t('addPrinter')}${ic('chevR',15,2.4)}</button></div></div>`:printerCard(PR,k,false))}
+ else{const q=c.points;$('peekSub').textContent=`${q.length} ${t('nodes')} · ${q[0][0]}–${q.at(-1)[0]}°C → ${Math.round(q[0][1])}–${Math.round(q.at(-1)[1])}%`;if(!graphDrag)drawCurve($('peek'),c.points,0)}
  const r=(i,k,v,a,x)=>`<button class="row" data-a="${a}" ${x||''}><span class="ri">${ic(i,17)}</span><span class="rt">${t(k)}</span><span class="rv">${v}</span><span class="chev">${ic('chevR',16)}</span></button>`;
- setH($('sumRows'),r('target','tCal',state.calibrating?`${t('calibrating')} ${Math.round(state.progress)}%`:valid()?`${t('calibrated')} · ${t('max')} ${fmt(displayCalRpm(cal().rpm[10],true))} RPM`:`<span style="color:var(--warn)">${t('notCal')}</span>`,'go','data-v="cal"')+extRow()+offsetRow()+r('wifi','network',on&&state.ssid?`${esc(state.ssid)}${Number.isFinite(state.rssi)?' · '+bars(state.rssi):''}`:'—','go','data-v="about"')+r('zap','power',t(['restore','off','autoPower'][c.power]||'restore'),'powerDlg'))}
+ setH($('sumRows'),r('target','tCal',state.calibrating?`${t('calibrating')} ${Math.round(state.progress)}%`:valid()?`${t('calibrated')} · ${t('max')} ${fmt(displayCalRpm(cal().rpm[10],true))} RPM`:`<span style="color:var(--warn)">${t('notCal')}</span>`,'set','data-v="fancal"')+extRow()+offsetRow()+r('wifi','network',on&&state.ssid?`${esc(state.ssid)}${Number.isFinite(state.rssi)?' · '+bars(state.rssi):''}`:'—','set','data-v="net"')+r('zap','power',t(['restore','off','autoPower'][c.power]||'restore'),'set','data-v="power"'))}
 function autoLine(){if(!tempOk())return state.temp_fault?t('tempFault'):`${t('tempNow')} —`;const c=state.config,tp=Math.round(state.temperature),p=curveAt(c.points,state.temperature);return `${t('tempNow')} ${tp}°C → ${t('speedNow')} ${Math.round(p)}%`+(valid()&&p>0?` · ${fmt(displayCalRpm(rpmFor(p)))} RPM`:'')}
 function spark(w,h){const c=state.config.points,X=x=>4+x/50*(w-8),Y=o=>4+(1-o/100)*(h-8),pts=[[X(0),Y(c[0][1])],...c.map(p=>[X(p[0]),Y(p[1])]),[X(50),Y(c.at(-1)[1])]],tv=tempOk()?state.temperature:null;
  return `<svg class="spark mb" width="${w}" height="${h}" viewBox="0 0 ${w} ${h}"><path d="M${pts.map(p=>p.map(v=>v.toFixed(1)).join(',')).join(' L')}" fill="none" style="stroke:var(--accent)" stroke-width="2" stroke-linejoin="round"/>${tv!=null?`<circle cx="${X(clamp(tv,0,50))}" cy="${Y(curveAt(c,tv))}" r="3.5" style="fill:var(--warm)"/>`:''}</svg>`}
@@ -559,20 +686,20 @@ function drawCurve(svg,c,edit){const w=Math.round(svg.getBoundingClientRect().wi
  const pts=[[gx(0),gy(c[0][1])],...c.map(p=>[gx(p[0]),gy(p[1])]),[gx(50),gy(c.at(-1)[1])]],line='M'+pts.map(p=>p.map(v=>v.toFixed(1)).join(',')).join(' L');
  s+=`<path d="${line} L${g.R},${g.B} L${g.L},${g.B} Z" fill="url(#ga${edit})"/><path class="g-line" d="${line}"/>`;
  const node=(p,i)=>{const x=gx(p[0]),y=gy(p[1]);return edit&&i===ui.node?`<circle cx="${x}" cy="${y}" r="16" class="g-halo"/><circle cx="${x}" cy="${y}" r="8" class="g-sel"/>`:`<circle cx="${x}" cy="${y}" r="${edit?6:4}" class="g-node"/>`};
- if(tempOk()){const tv=state.temperature,nx=gx(clamp(tv,0,50)),ny=gy(curveAt(c,tv)),lw=lang==='en'?62:70,lx=clamp(nx,g.L+lw/2,g.R-lw/2);s+=`<line class="g-now" x1="${nx}" x2="${nx}" y1="${g.T}" y2="${g.B}"/><rect class="g-now-pill" x="${lx-lw/2}" y="${g.T-25}" width="${lw}" height="19" rx="9.5"/><text class="g-now-t" x="${lx}" y="${g.T-11.5}" text-anchor="middle">${t('tempNow')} ${Math.round(tv)}°C</text>`;
+ if(tempOk()){const tv=state.temperature,nx=gx(clamp(tv,0,50)),ny=gy(curveAt(c,tv)),lw=lang==='en'?132:70,lx=clamp(nx,g.L+lw/2,g.R-lw/2);s+=`<line class="g-now" x1="${nx}" x2="${nx}" y1="${g.T}" y2="${g.B}"/><rect class="g-now-pill" x="${lx-lw/2}" y="${g.T-25}" width="${lw}" height="19" rx="9.5"/><text class="g-now-t" x="${lx}" y="${g.T-11.5}" text-anchor="middle">${t('tempNow')} ${Math.round(tv)}°C</text>`;
   c.forEach((p,i)=>s+=node(p,i));s+=`<circle cx="${nx}" cy="${ny}" r="5" class="g-now-dot"/>`}
  else c.forEach((p,i)=>s+=node(p,i));
  if(edit&&graphDrag){const p=c[ui.node],x=clamp(gx(p[0]),g.L+44,g.R-44),y=gy(p[1])-32<4?gy(p[1])+24:gy(p[1])-32;s+=`<rect class="g-bub" x="${x-44}" y="${y-11}" width="88" height="22" rx="11"/><text class="g-bub-t" x="${x}" y="${y+4}" text-anchor="middle">${p[0]}°C · ${spd(p[1],1)}</text>`}
  svg.setAttribute('viewBox',`0 0 ${w} ${h}`);svg.style.height=h+'px';svg.innerHTML=s}
 const spd=(p,plain)=>cuOn()?(p<=0?(plain?'0 RPM':`0<u>RPM</u>`):(plain?fmt(rpmFor(p))+' RPM':`${fmt(rpmFor(p))}<u>RPM</u>`)):(plain?Math.round(p)+'%':`${Math.round(p)}<u>%</u>`);
 function bindGraph(){const g=$('graph');
- g.addEventListener('pointerdown',e=>{if(!live()||state.calibrating)return toast(t(live()?'busy':'offline'),true);const r=g.getBoundingClientRect(),px=e.clientX-r.left,py=e.clientY-r.top;let bi=-1,bd=1e9;
+ g.addEventListener('pointerdown',e=>{if(hintToast())return;const r=g.getBoundingClientRect(),px=e.clientX-r.left,py=e.clientY-r.top;let bi=-1,bd=1e9;
   draft.points.forEach((p,i)=>{const d=Math.hypot(G.L+p[0]/50*(G.R-G.L)-px,G.T+(1-p[1]/100)*(G.B-G.T)-py);if(d<bd){bd=d;bi=i}});if(bd>30)return;ui.node=bi;graphDrag=true;graphMoved=false;g.setPointerCapture(e.pointerId);renderCurve()});
  g.addEventListener('pointermove',e=>{if(!graphDrag)return;const r=g.getBoundingClientRect(),p=draft.points[ui.node],t0=p[0],o0=p[1];moveNode(draft.points,ui.node,Math.round((e.clientX-r.left-G.L)/(G.R-G.L)*50),Math.round((1-(e.clientY-r.top-G.T)/(G.B-G.T))*100));if(p[0]!==t0||p[1]!==o0){graphMoved=true;markCurveEdit();}renderCurve()});
  const end=()=>{if(!graphDrag)return;graphDrag=false;const moved=graphMoved;graphMoved=false;renderCurve();if(moved)saveCurve()};g.addEventListener('pointerup',end);g.addEventListener('pointercancel',end)}
 function renderCurve(){const c=state.config,ed=live()&&!state.calibrating,dis=ed?'':'disabled',D=draft.points;
  setH($('curveSub'),esc(autoLine())+(extTag()?`<span class="ext-tag">${extTag()}</span>`:''));
- setH($('curveAct'),(valid()?`<div class="chips"><button class="chip${cuOn()?'':' act'}" data-a="cu" data-v="0">%</button><button class="chip${cuOn()?' act':''}" data-a="cu" data-v="1">RPM</button></div>`:'')+(!live()?`<span class="pill mute">${t('offShort')}</span>`:c.automatic&&c.enabled?`<span class="pill">${t('autoOn')}</span>`:c.automatic?`<span class="pill mute">${t('autoOff')}</span>`:`<button class="pill-btn" data-a="mode" data-m="1">${t('switchAuto')}</button>`));
+ setH($('curveAct'),(valid()?`<div class="chips"><button class="chip${cuOn()?'':' act'}" data-a="cu" data-v="0">%</button><button class="chip${cuOn()?' act':''}" data-a="cu" data-v="1">RPM</button></div>`:'')+(!live()?`<span class="pill mute">${t('offShort')}</span>`:autoShown()&&enabledShown()?`<span class="pill">${t('autoOn')}</span>`:autoShown()?`<span class="pill mute">${t('autoOff')}</span>`:`<button class="pill-btn" data-a="mode" data-m="1">${t('switchAuto')}</button>`));
  drawCurve($('graph'),D,1);
  setH($('curveNote'),valid()?`<span class="adv">${ic('target',15)}${t('calAdvice')}${colon()}${t('minimum')} ≈ ${fmt(displayCalRpm(rpmFor(1)))} RPM · ${t('max')} ≈ ${fmt(displayCalRpm(cal().rpm[10],true))} RPM</span>`:t('curveHelp'));
  const n=D[ui.node];
@@ -584,7 +711,7 @@ function renderCurve(){const c=state.config,ed=live()&&!state.calibrating,dis=ed
  const ce=$('curveErr');ce.hidden=!curveFail;if(curveFail)setH(ce,`${ic('alert',20)}<div class="bn-main"><b>${esc(t(curveFail))}</b></div><button class="bn-btn" data-a="retryCurve" ${ed&&!curveSaving?'':'disabled'}>${t('retry')}</button>`);}
 /* ---- calibration panel ---- */
 const STAGES=['signal','rpm_table','verify','saving'];
-function renderCal(){const c=cal(),on=live(),s=state;let h=`<div class="card-h"><div><b>${t('calibration')}</b><span>${t('calSub')}</span></div>${calPill()}</div>`;
+function renderCal(){const c=cal(),on=live(),s=state;let h='';
  if(s.calibrating){const si=STAGES.indexOf(s.cal_stage);h+=`<div id="calLive"></div>
   <div class="stages">${STAGES.map((k,i)=>`<div class="st ${i<si?'done':i===si?'active':'pend'}"><span class="sd">${i<si?ic('check',12,3):''}</span>${t(k)}</div>`).join('')}</div>
   <button class="btn danger" data-a="cancelCal" ${on?'':'disabled'}>${t('cancelCal')}</button><p class="note">${t('calKeep')}</p>`}
@@ -593,36 +720,25 @@ function renderCal(){const c=cal(),on=live(),s=state;let h=`<div class="card-h">
   <div class="stages" style="margin-top:12px">${STAGES.map((k,i)=>`<div class="st ${i<si?'done':i===si?'fail':'pend'}"><span class="sd">${i<si?ic('check',12,3):i===si?ic('x',12,3):''}</span>${t(k)}</div>`).join('')}</div>
   <p class="note">${t('keptOld')}</p><button class="btn" data-a="calStart" ${on?'':'disabled'}>${ic('refresh',18,2.4)}${t('retry')}</button>`}
  else{const msg=c.valid?(c.minimum_rpm?calibrationText(s):t('recalibrateLow')):t('calRequired');
-  h+=`<div class="cal-hero${c.valid?'':' warn'}">${ic('target',50,1.6)}</div><p class="cal-msg">${t(c.valid?'calibrated':'notCal')}</p><p class="note">${esc(msg)}</p><p class="note">${t('calStepsS')}</p><button class="btn" data-a="calStart" ${on?'':'disabled'}>${t(c.valid?'recal':'calibrate')}</button>`}
+  h+=`<div class="cal-hero${c.valid?'':' warn'}">${ic('target',50,1.6)}</div><p class="cal-msg">${t(c.valid?'calibrated':'notCal')}</p><p class="note">${esc(msg)}</p><button class="btn" data-a="calStart" ${on?'':'disabled'}>${t(c.valid?'recal':'calibrate')}</button>`}
  setH($('calMain'),h);calLive();
  const tile=(k,p,r)=>`<div class="tile"><small>${t(k)}</small><b>${c.valid?Number(p.toFixed(2)):'—'}<u>%</u></b><span>${c.valid?'≈ '+fmt(r)+' RPM':t('notCal')}</span></div>`;
- setH($('calRes'),`<div class="card-h"><div><b>${t('calRes')}</b></div></div><div class="tiles">${tile('minimum',c.minimum,c.minimum_rpm)}${tile('max',c.maximum,displayCalRpm(c.rpm[10],true))}</div>${c.valid||s.calibrating?`<p class="note" style="margin:16px 0 6px">${t('rpmTable')}</p><svg id="calChart" class="graph"></svg>`:''}`);
+ setH($('calRes'),`${narrow()?sub(t('calRes')):''}<div class="tiles">${tile('minimum',c.minimum,c.minimum_rpm)}${tile('max',c.maximum,displayCalRpm(c.rpm[10],true))}</div>${c.valid||s.calibrating?`<p class="note" style="margin:16px 0 6px">${t('rpmTable')}</p><svg id="calChart" class="graph"></svg>`:''}`);
  drawCal()}
 function calLive(){const e=$('calLive');if(!e)return;const p=Math.max(0,Math.min(100,state.progress)),C=2*Math.PI*72;setH(e,`<div class="cal-ring"><svg viewBox="0 0 170 170" width="170" height="170"><defs><linearGradient id="cg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" style="stop-color:var(--accent)"/><stop offset="1" style="stop-color:var(--accent2)"/></linearGradient></defs><circle cx="85" cy="85" r="72" fill="none" style="stroke:var(--surface2)" stroke-width="12"/><circle cx="85" cy="85" r="72" fill="none" stroke="url(#cg)" stroke-width="12" stroke-linecap="round" stroke-dasharray="${(C*p/100).toFixed(1)} ${C}" transform="rotate(-90 85 85)"/></svg><div class="cn">${Math.round(p)}<u>%</u></div></div>
   <div class="livechips"><span>${t('output')} <b>${fmt(state.output)}%</b></span><span>${t('actual')} <b>${fmt(state.rpm)}</b> RPM</span><span>${t('calWaiting')} <b>${state.cal_wait||0}</b> ${t('seconds')}</span>${state.cal_retry?`<span>${t('retrying')} <b>${state.cal_retry}/3</b></span>`:''}</div>`)}
-function calPill(){return state.calibrating?`<span class="pill warn">${t('calibrating')}</span>`:state.cal_error?`<span class="pill err">${t('calError')}</span>`:valid()?`<span class="pill">${t('calibrated')}</span>`:`<span class="pill warn">${t('notCal')}</span>`}
 function drawCal(){const svg=$('calChart');if(!svg)return;const w=Math.round(svg.getBoundingClientRect().width)||320,h=Math.round(clamp(w*.42,150,220)),c=cal(),tb=c.rpm_dense,mx=Math.max(500,Math.ceil(Math.max(c.rpm[10],state.calibrating&&Number.isFinite(state.rpm)?state.rpm:0)/500)*500),g={L:44,R:w-10,T:12,B:h-24},gx=o=>g.L+o/100*(g.R-g.L),gy=r=>g.B-r/mx*(g.B-g.T);
  let s='';for(let r=0;r<=mx;r+=500)s+=`<line class="g-grid" x1="${g.L}" x2="${g.R}" y1="${gy(r)}" y2="${gy(r)}"/><text class="g-lbl" x="${g.L-8}" y="${gy(r)+4}" text-anchor="end">${fmt(r)}</text>`;
  for(let o=0;o<=100;o+=25)s+=`<text class="g-lbl" x="${gx(o)}" y="${g.B+17}" text-anchor="middle">${o}%</text>`;
  if(valid()){const pts=tb.map((r,i)=>[gx(i*100/(tb.length-1)),gy(r)]),d='M'+pts.map(p=>p.map(v=>v.toFixed(1)).join(',')).join(' L');s+=`<path d="${d} L${g.R},${g.B} L${g.L},${g.B}Z" fill="var(--accent-soft)"/><path class="g-line" d="${d}"/><circle class="g-node" cx="${gx(c.minimum)}" cy="${gy(c.minimum_rpm||0)}" r="4.5"/><circle class="g-node" cx="${gx(100)}" cy="${gy(c.rpm[10])}" r="4.5"/>`}
  if(state.calibrating&&live()&&Number.isFinite(state.output))s+=`<circle class="g-live" cx="${gx(clamp(state.output,0,100))}" cy="${gy(clamp(state.rpm||0,0,mx))}" r="6"/>`;
  svg.setAttribute('viewBox',`0 0 ${w} ${h}`);svg.style.height=h+'px';svg.innerHTML=s}
-/* ---- about panel ---- */
-function renderAbout(){const c=state.config,on=live(),busy=!on||state.calibrating,s=state;
- const row=(a,i,k,v,o={})=>`<button class="row${o.danger?' danger':''}" data-a="${a}" ${o.dis?'disabled':''}><span class="ri">${ic(i,17)}</span><span class="rt">${t(k)}</span>${v!=null?`<span class="rv">${v}</span>`:''}${o.danger?'':`<span class="chev">${ic('chevR',16)}</span>`}</button>`;
- const kv=(k,v)=>`<div class="row kv"><span class="rt">${t(k)}</span><span class="rv">${v}</span></div>`,P=v=>on?(v?esc(v):t('pending')):'—';
- setH($('aboutA'),`<div class="grp-lbl">${t('gDevice')}</div><div class="card grp">${row('rename','pencil','deviceName',esc(s.name||'PWM 风扇'),{dis:busy})}${row('langDlg','globe','language',c.english?'English':'中文',{dis:busy})}${row('powerDlg','zap','power',t(['restore','off','autoPower'][c.power]||'restore'),{dis:busy})}${row('themeDlg','moon','appearance',t(theme))}<button class="row" data-a="go" data-v="cal"><span class="ri">${ic('target',17)}</span><span class="rt">${t('tCal')}</span><span class="chev">${ic('chevR',16)}</span></button>${extRow()}${offsetRow()}</div>
- <div class="grp-lbl">${t('gFw')}</div><div class="card grp"><div class="row"><span class="ri">${ic('download',17)}</span><span class="rt">${t('version')}</span><span class="rv">${esc(s.version)}</span></div>${row('ota','refresh','update',null,{dis:busy})}</div>
- <div class="card grp">${row('reset','rotate','factoryReset',null,{danger:1,dis:busy})}</div><p class="note" style="margin:-6px 8px 0">${t('resetHelp')}</p>${resetNote?`<p class="note" id="resetStatus" role="status" style="margin:-6px 8px 0;color:var(--warn)">${t(resetNote)}</p>`:''}`);
- setH($('aboutB'),`<div class="grp-lbl">${t('network')}</div><div class="card grp">${kv('wifiState',on?`<i class="dot${s.wifi?'':' off'}"></i>${t(s.wifi?'online':'disconnected')}`:'—')}${kv('ssid',P(s.ssid))}${kv('ip',P(s.ip))}${kv('wifiSignal',on&&Number.isFinite(s.rssi)?`${bars(s.rssi)}${s.rssi} dBm · ${t(s.rssi>=-60?'strong':s.rssi>=-72?'fair':'weak')}`:'—')}${kv('gateway',P(s.gateway))}${kv('mac',P(s.mac))}${kv('ap',on?t(s.ap_active?'apOn':'apOff'):'—')}</div><p class="note" style="margin:-6px 8px 0">${t('networkHelp')}</p>
- <div class="grp-lbl">${t('diag')}</div><div class="card grp">${kv('webConn',`<i class="dot${on?'':' off'}"></i>${t(on?'online':'offShort')}`)}${kv('pwm',on?fmt(s.output)+'%':'—')}${kv('uptime',on&&Number.isFinite(s.uptime)?upt(s.uptime):'—')}${kv('heap',on&&Number.isFinite(s.free_heap)?Math.round(s.free_heap/1024)+' KB':'—')}</div>`)}
 /* ---- dialogs ---- */
 let dl=null;
 function dlg(o){if(dl)closeDlg();dl=o;const L2=$('layer');L2.innerHTML=`<div class="scrim" data-a="close"></div><div class="dlg" role="dialog" aria-modal="true" aria-labelledby="dlgT" tabindex="-1"><div class="dlg-h"><h3 id="dlgT">${o.title}</h3><button class="x" data-a="close" aria-label="${t('close')}">${ic('x',16,2.4)}</button></div><div class="dlg-b" id="dlgB">${o.body}</div>${o.btns?`<div class="dlg-btns" id="dlgBtns">${o.btns.map((b,i)=>`<button class="${b[1]||''}" data-a="dbtn" data-i="${i}">${b[0]}</button>`).join('')}</div>`:''}</div>`;L2.className='show';o.mount&&o.mount();if(!L2.contains(document.activeElement))L2.querySelector('.dlg').focus()}
 function closeDlg(force){if(dl&&dl.lock&&!force)return;const o=dl;dl=null;$('layer').className='';$('layer').innerHTML='';o&&o.onClose&&o.onClose()}
-const opt=(lbl,on,a,v,sub)=>`<button class="opt" data-a="${a}" data-v="${v}"><span class="rt">${lbl}${sub?`<small>${sub}</small>`:''}</span>${on?`<span class="ck">${ic('check',20,2.6)}</span>`:''}</button>`;
+const opt=(lbl,on,a,v,sub,dim)=>`<button class="opt${dim?' dim':''}" role="radio" aria-checked="${!!on}" data-a="${dim===true?'offline':dim?'calWait':a}" data-v="${v}"><span class="rt">${lbl}${sub?`<small>${sub}</small>`:''}</span>${on?`<span class="ck">${ic('check',20,2.6)}</span>`:''}</button>`;
 const ask=(title,msg,ok,cls)=>new Promise(resolve=>{let done=false;const fin=v=>{if(!done){done=true;resolve(v)}};dlg({title,body:`<p>${msg}</p>`,onClose:()=>fin(false),btns:[[t('cancel'),'',()=>closeDlg()],[ok,cls||'primary',()=>{fin(true);closeDlg()}]]})});
-function firstPrompt(autoAfter){let chosen=false;dlg({title:t('calibration'),body:`<p>${t('firstHelp')}</p>`,onClose:()=>{if(!chosen)promptDismissed=true},btns:[[t('cancel'),'',()=>closeDlg()],[t('later'),'',async()=>{if(await send({op:'prompt'})){chosen=true;if(autoAfter)await send({op:'auto',value:true});closeDlg()}}],[t('calibrate'),'primary',async()=>{if(await send({op:'calibrate',auto_after:autoAfter})){chosen=true;closeDlg()}}]]})}
 function beginReboot(done){rebooting={at:Date.now(),sawOffline:false,done};paint()}
 /* ---- theme ---- */
 try{theme=localStorage.fanTheme||'system';}catch(e){}if(theme==='system')theme='sys';const mq=matchMedia('(prefers-color-scheme: dark)');
@@ -630,9 +746,10 @@ function applyTheme(){document.documentElement.dataset.theme=theme==='sys'?(mq.m
 mq.addEventListener?.('change',applyTheme);
 /* ---- actions ---- */
 async function requestFactoryReset(){
- if(!online||!state||state.calibrating||commandsPending||resetRequested)return;
+ if(!online||!state||state.calibrating||resetRequested)return;
  if(!await ask(t('resetT'),t('resetConfirm'),t('factoryReset'),'danger'))return;
- if(!online||!state||state.calibrating||commandsPending||resetRequested)return;
+ await commandQueue; // commands already on their way go first, none is dropped
+ if(!online||!state||state.calibrating||resetRequested)return;
  resetRequested=true;resetNote='';commandEpoch++;commandsPending++;paint();
  try {
   const next=await request({op:'factory_reset',confirm:state.mac});
@@ -642,7 +759,7 @@ async function requestFactoryReset(){
   resetRequested=false;resetNote='resetUncertain';toast(t('resetUncertain'),true);
  } finally {commandsPending--;paint();}
 }
-const busyGuard=()=>{if(!live()){toast(t('offline'),true);return true}if(state.calibrating){toast(t('busy'),true);return true}return false};
+const busyGuard=()=>hintToast();
 const X=(zh,en)=>lang==='en'?en:zh;
 const normMac=s=>typeof s==='string'?s.trim().toUpperCase():'';
 const nonBlank=s=>typeof s==='string'&&s.trim()?s.trim():'';
@@ -665,19 +782,18 @@ const offsetHold={timer:null,interval:null,button:null,pointerId:null,suppress:f
 const offsetSupported=s=>Number.isFinite(s?.config?.temp_offset)&&Number.isFinite(s?.config?.humidity_offset);
 const offsetSaved=()=>[Math.round(state.config.temp_offset*10),Math.round(state.config.humidity_offset)];
 const offsetDirty=()=>{const [a,b]=offsetSaved();return offsetUI.temp!==a||offsetUI.hum!==b};
-const offsetTitle=()=>X('温湿度偏移校准','Sensor offset');
+const offsetTitle=()=>X('温湿度偏移','Sensor Offset');
 const offsetFormat=(n,temp)=>`${n>0?'+':''}${temp?(n/10).toFixed(1):n}${temp?'°C':'%'}`;
 function offsetRow(){
  if(!offsetSupported(state))return '';
  const [a,b]=offsetSaved(),value=!live()?'':a||b?[a?offsetFormat(a,true):'',b?offsetFormat(b,false):''].filter(Boolean).join(' / '):X('默认','Default');
- return `<button class="row" data-a="offsetDlg" ${live()?'':'disabled'}><span class="ri">${ic('sliders',17)}</span><span class="rt">${offsetTitle()}</span><span class="rv">${value}</span><span class="chev">${ic('chevR',16)}</span></button>`;
+ return `<button class="row" data-a="set" data-v="offset" ${live()?'':'disabled'}><span class="ri">${ic('sliders',17)}</span><span class="rt">${offsetTitle()}</span><span class="rv">${value}</span><span class="chev">${ic('chevR',16)}</span></button>`;
 }
 function stopOffsetHold(){clearTimeout(offsetHold.timer);clearInterval(offsetHold.interval);offsetHold.timer=offsetHold.interval=null;offsetHold.button=null}
-function openOffset(){
- if(!live()||!offsetSupported(state))return;
- [offsetUI.temp,offsetUI.hum]=offsetSaved();offsetUI.error='';offsetUI.saving=false;
+function offsetOpen(){return!!$('offsetBox')}
+function offsetBody(){
  const row=(key,title,range)=>`<div class="offset-row"><div class="offset-label"><b>${title}</b><small>${range}</small></div><div class="offset-step"><button data-a="offsetStep" data-key="${key}" data-dir="-1" aria-label="${title} −">−</button><output id="offset-${key}"></output><button data-a="offsetStep" data-key="${key}" data-dir="1" aria-label="${title} +">+</button></div></div>`;
- dlg({offset:true,title:offsetTitle(),onClose:()=>{stopOffsetHold();offsetHold.pointerId=null;offsetHold.suppress=false},body:`<div id="offsetCal" class="banner info" hidden></div><div id="offsetExt" class="banner info" hidden></div><div class="offset-group">${X('内置传感器读数','Built-in sensor readings')}</div><div class="ext-card"><div class="offset-preview"><b>${X('温度','Temperature')}</b><span id="offsetRawTemp"></span></div><div class="offset-preview"><b>${X('湿度','Humidity')}</b><span id="offsetRawHum"></span></div></div><div class="offset-group">${X('偏移量设置','Offset settings')}</div><div class="ext-card">${row('temp',X('温度偏移','Temperature offset'),X('范围 -10.0 ~ +10.0°C，步长 0.1°C','Range -10.0 to +10.0°C, step 0.1°C'))}${row('hum',X('湿度偏移','Humidity offset'),X('范围 -30% ~ +30%，步长 1%','Range -30% to +30%, step 1%'))}</div><p id="offsetError" role="alert" style="color:var(--danger)"></p><button class="btn" id="offsetSave" data-a="offsetSave"></button><button class="btn ghost" id="offsetReset" data-a="offsetReset">${X('恢复默认','Reset to default')}</button><p class="note">${X('偏移量会直接加减在主板内置传感器的读数上，并同时作用于主页显示、OLED 屏幕、自动温控曲线和 Home Assistant。不影响外置蓝牙传感器，恢复出厂设置时清零。','Offsets are added directly to the built-in sensor readings and apply to the home screen, OLED display, auto curve, and Home Assistant. External BLE sensors are unaffected. Factory reset clears offsets.')}</p>`});renderOffset();
+ return `<div id="offsetBox"><div id="offsetCal" class="banner err" hidden></div><div id="offsetExt" class="banner info" hidden></div><div class="cal2"><div><div class="sub-h" style="margin-top:0">${X('内置传感器读数','Built-in sensor readings')}</div><div class="ext-card"><div class="offset-preview"><b>${X('温度','Temperature')}</b><span id="offsetRawTemp"></span></div><div class="offset-preview"><b>${X('湿度','Humidity')}</b><span id="offsetRawHum"></span></div></div></div><div><div class="sub-h" style="margin-top:0">${X('偏移量设置','Offset settings')}</div><div class="ext-card">${row('temp',X('温度偏移','Temperature offset'),X('-10.0 ~ +10.0°C','-10.0 to +10.0°C'))}${row('hum',X('湿度偏移','Humidity offset'),X('-30% ~ +30%','-30% to +30%'))}</div></div></div><p id="offsetError" role="alert" style="color:var(--danger)"></p><div class="btns2" style="${narrow()?'':'max-width:420px'}"><button class="btn" id="offsetSave" data-a="offsetSave"></button><button class="btn ghost" id="offsetReset" data-a="offsetReset">${X('恢复默认','Reset to default')}</button></div></div>`;
 }
 function renderOffset(){
  const lock=!live()||offsetUI.saving||state.calibrating,[a,b]=offsetSaved();
@@ -687,25 +803,25 @@ function renderOffset(){
  const rt=state.raw_temperature,rh=state.raw_humidity;
  $('offsetRawTemp').textContent=Number.isFinite(rt)?X(`原始 ${rt.toFixed(1)}°C → 校准后 ${(rt+offsetUI.temp/10).toFixed(1)}°C`,`Raw ${rt.toFixed(1)}°C → Adjusted ${(rt+offsetUI.temp/10).toFixed(1)}°C`):'--';
  $('offsetRawHum').textContent=Number.isFinite(rh)?X(`原始 ${Math.floor(rh+.5)}% → 校准后 ${Math.floor(clamp(rh+offsetUI.hum,0,100)+.5)}%`,`Raw ${Math.floor(rh+.5)}% → Adjusted ${Math.floor(clamp(rh+offsetUI.hum,0,100)+.5)}%`):'--';
- $('dlgB').querySelectorAll('[data-a="offsetStep"]').forEach(e=>{const n=offsetUI[e.dataset.key],limit=e.dataset.key==='temp'?100:30;e.disabled=lock||(+e.dataset.dir<0?n<=-limit:n>=limit)});
+ $('offsetBox').querySelectorAll('[data-a="offsetStep"]').forEach(e=>{const n=offsetUI[e.dataset.key],limit=e.dataset.key==='temp'?100:30;e.disabled=lock||(+e.dataset.dir<0?n<=-limit:n>=limit)});
  $('offsetSave').disabled=lock||!offsetDirty();$('offsetSave').textContent=offsetUI.saving?X('保存中…','Saving…'):X('保存','Save');$('offsetReset').disabled=lock||!(a||b||offsetUI.temp||offsetUI.hum);
  $('offsetError').textContent=offsetUI.error==='busy'?X('设备忙或当前无法保存，请稍后再试','The controller is busy or could not save. Try again later.'):offsetUI.error?X('请检查设备连接','Check the device connection.'):'';
 }
 function offsetStep(key,dir){
- if(!dl?.offset||!live()||offsetUI.saving||state.calibrating)return false;
+ if(!offsetOpen()||!live()||offsetUI.saving||state.calibrating)return false;
  const limit=key==='temp'?100:30,old=offsetUI[key];offsetUI[key]=clamp(old+dir,-limit,limit);offsetUI.error='';renderOffset();return offsetUI[key]!==old&&Math.abs(offsetUI[key])<limit;
 }
 async function saveOffset(reset){
- if(!dl?.offset||!live()||offsetUI.saving||state.calibrating)return;
+ if(!offsetOpen()||!live()||offsetUI.saving||state.calibrating)return;
  stopOffsetHold();offsetUI.error='';const [a,b]=offsetSaved();
  if(reset){offsetUI.temp=0;offsetUI.hum=0;if(!a&&!b){renderOffset();return}}
  else if(!offsetDirty())return;
  offsetUI.saving=true;renderOffset();const ok=await send({op:'sensor_offset',temp_offset:offsetUI.temp/10,humidity_offset:offsetUI.hum});offsetUI.saving=false;
  if(ok){[offsetUI.temp,offsetUI.hum]=offsetSaved();offsetUI.error='';toast(reset?X('已恢复默认偏移','Sensor offset reset'):X('已保存温湿度偏移','Sensor offset saved'),false,2500)}
  else if(reset)[offsetUI.temp,offsetUI.hum]=offsetSaved();
- if(dl?.offset)renderOffset();
+ if(offsetOpen())renderOffset();
 }
-document.addEventListener('pointerdown',e=>{const button=e.target.closest('[data-a="offsetStep"]');if(!button||button.disabled||e.button!==0||offsetHold.pointerId!==null)return;stopOffsetHold();offsetHold.suppress=false;offsetHold.button=button;offsetHold.pointerId=e.pointerId;offsetHold.timer=setTimeout(()=>{offsetHold.suppress=true;const step=()=>{if(!offsetStep(button.dataset.key,+button.dataset.dir))stopOffsetHold()};step();if(offsetHold.button)offsetHold.interval=setInterval(step,100)},400)});
+document.addEventListener('pointerdown',e=>{const button=e.target.closest('[data-a="offsetStep"]');if(!button||button.disabled||button.getAttribute('aria-disabled')==='true'||e.button!==0||offsetHold.pointerId!==null)return;stopOffsetHold();offsetHold.suppress=false;offsetHold.button=button;offsetHold.pointerId=e.pointerId;offsetHold.timer=setTimeout(()=>{offsetHold.suppress=true;const step=()=>{if(!offsetStep(button.dataset.key,+button.dataset.dir))stopOffsetHold()};step();if(offsetHold.button)offsetHold.interval=setInterval(step,100)},400)});
 document.addEventListener('pointermove',e=>{const button=offsetHold.button;if(!button||e.pointerId!==offsetHold.pointerId)return;const r=button.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom){offsetHold.suppress=true;stopOffsetHold()}});
 document.addEventListener('pointerout',e=>{if(offsetHold.button&&e.pointerId===offsetHold.pointerId&&!offsetHold.button.contains(e.relatedTarget)){offsetHold.suppress=true;stopOffsetHold()}});
 addEventListener('pointerup',e=>{if(e.pointerId!==offsetHold.pointerId)return;stopOffsetHold();offsetHold.pointerId=null;setTimeout(()=>offsetHold.suppress=false,0)});addEventListener('pointercancel',e=>{if(e.pointerId!==offsetHold.pointerId)return;stopOffsetHold();offsetHold.pointerId=null;offsetHold.suppress=false});addEventListener('blur',()=>{stopOffsetHold();offsetHold.pointerId=null;offsetHold.suppress=false});
@@ -723,19 +839,13 @@ const warnExt=s=>'<span style="color:var(--warn)">'+s+'</span>';
 function extRow(){
  const x=state.ext_status,c=state.config;
  if(x?.supported!==true)return '';
- const value=!live()?'':!c.sensor_source?X('内置传感器','Built-in'):x.state==='lost'?warnExt(X('外置已失联','Sensor lost')):x.battery_pct!=null&&x.battery_pct<=20?warnExt(X('电量低','Low battery')):extBoundModel(c.ext_sensor);
- return `<button class="row" data-a="extDlg" ${live()?'':'disabled'}><span class="ri">${ic('thermo',17)}</span><span class="rt">${extTitle()}</span><span class="rv">${value}</span><span class="chev">${ic('chevR',16)}</span></button>`;
+ const value=!live()?'':!c.sensor_source?X('内置传感器','Built-in sensor'):x.state==='lost'?warnExt(X('外置已失联','Sensor lost')):x.battery_pct!=null&&x.battery_pct<=20?warnExt(X('电量低','Low battery')):extBoundModel(c.ext_sensor);
+ return `<button class="row" data-a="set" data-v="src" ${live()?'':'disabled'}><span class="ri">${ic('thermo',17)}</span><span class="rt">${extTitle()}</span><span class="rv">${value}</span><span class="chev">${ic('chevR',16)}</span></button>`;
 }
-function openExt(){
- if(!live()||state.ext_status?.supported!==true)return;
- const x=state.ext_status||{};
- Object.assign(extUI,{error:'',target:'',expand:false,empty:false,participated:false,observedScan:x.scanning===true,stoppedByThisClient:false,prevScanning:x.scanning===true,prevBinding:x.binding===true,bindPending:false,scanId:Number(x.scan_id)||0,scanIDBeforeStart:0,startedScanId:0,participatedScanId:0});
- dlg({external:true,title:extTitle(),body:''});renderExt();
-}
-function renderExt(){
+function extBody(){
  const x=state?.ext_status,c=state?.config;
- if(x?.supported!==true){if(dl?.external)closeDlg(true);return;}
- const r=c.ext_sensor&&typeof c.ext_sensor==='object'?c.ext_sensor:null,external=c.sensor_source===1;
+ if(x?.supported!==true)return '';
+ const r=c.ext_sensor&&typeof c.ext_sensor==='object'?c.ext_sensor:null,external=(ui.opt.src??c.sensor_source)===1;
  const rMac=normMac(r?.mac),tail=esc(rMac?rMac.slice(-5):'--'),macDisplay=esc(rMac||'--');
  const results=Array.isArray(x.scan_results)?x.scan_results.filter(it=>it&&typeof it==='object'&&normMac(it.mac)).map(it=>({...it,mac:normMac(it.mac)})):[];
  const scanning=x.scanning===true,binding=x.binding===true,curScanId=Number(x.scan_id)||0;
@@ -761,7 +871,7 @@ function renderExt(){
  extUI.prevBinding=binding;
  const btn=(action,label,attrs='',cls='btn ghost')=>`<button class="${cls}" data-a="${action}" ${attrs}>${label}</button>`;
  const group=s=>'<h4 class="ext-h">'+s+'</h4>', note=s=>'<p class="note">'+s+'</p>';
- const lock=!live()||state.calibrating||commandsPending||binding;
+ const lock=extUI.lock=!live()||state.calibrating||binding;
  const age=x.age_s??'--',low=x.battery_pct!=null&&x.battery_pct<=20;
  const tempStr=Number.isFinite(state.temperature)?state.temperature.toFixed(1):'--';
  const humStr=Number.isFinite(state.humidity)?String(Math.floor(state.humidity+0.5)):'--';
@@ -772,12 +882,12 @@ function renderExt(){
  const sub=!r?X('未绑定，请先在下方搜索添加','Not paired. Scan below to add one'):!external?X('已绑定 · 尾号 ','Paired · ends in ')+tail:x.state==='lost'?warnExt(lost):x.state==='connecting'?connecting:x.state==='stale'?warnExt(weak):`${tempStr}°C · ${humStr}% · ${X('电量','Battery')} ${batStr} · ${age}${X('秒前','s ago')}`;
  let html='';
  if(external&&x.state==='lost'){
-  const msg=c.enabled&&c.automatic?X('自动模式已满速 100% 保护。请检查电池或距离，也可先切回内置传感器。','Auto mode is running at 100% for safety. Check the battery or range, or switch to the built-in sensor.'):X('请检查电池或距离，也可先切回内置传感器。开启自动模式时将满速 100% 保护。','Check the battery or range, or switch to the built-in sensor. Auto mode will run at 100% for safety.');
+  const msg=printerOn()?t('srcLostP')+X(' 请检查电池或距离，也可先切回内置传感器。',' Check the battery or range, or switch to the built-in sensor.'):enabledShown()&&autoShown()?X('自动模式已满速 100% 保护。请检查电池或距离，也可先切回内置传感器。','Auto mode is running at 100% for safety. Check the battery or range, or switch to the built-in sensor.'):X('请检查电池或距离，也可先切回内置传感器。开启自动模式时将满速 100% 保护。','Check the battery or range, or switch to the built-in sensor. Auto mode will run at 100% for safety.');
   html+=bn('err','thermo',X('外置传感器已失联超过 3 分钟','External sensor lost for over 3 min'),msg);
  }
  html+=group(X('当前数据源','Active source'))+'<div class="opts">'+opt(X('内置传感器','Built-in sensor'),!external,'extSource',0,X('使用控制器主板上的温湿度计',"Uses the controller's onboard sensor"))+
- opt(model,external,'extSource',1,sub+(external&&low?'<br>'+warnExt(X('电池电量低，请尽快更换纽扣电池','Low battery. Replace the coin cell soon.')):''))+'</div>';
- if(binding)html+=group(X('绑定进度','Pairing'))+note(X('正在等待传感器广播（最多 15 秒）…','Waiting for sensor broadcast (up to 15s)…'));
+ opt(model,external,r?'extSource':'extNoBind',1,sub+(external&&low?'<br>'+warnExt(X('电池电量低，请尽快更换纽扣电池','Low battery. Replace the coin cell soon.')):''))+'</div>';
+ if(binding)html+=group(X('绑定进度','Pairing'))+'<div class="ext-card"><div class="row"><span class="rt" style="color:var(--muted);font-weight:400">'+X('正在等待传感器广播（最多 15 秒）…','Waiting for sensor broadcast (up to 15s)…')+'</span></div></div>';
  else if(r&&!extUI.expand){
   const kv=(k,v)=>`<div class="row kv"><span class="rt">${k}</span><span class="rv">${v}</span></div>`;
   const connection=!external?X('已暂停（使用内置中）','Paused (using built-in)'):x.state==='ok'?X('正常（持续监听）','Receiving (continuous listening)'):x.state==='lost'?warnExt(X('已失联','Disconnected')):x.state==='stale'?warnExt(X('信号较弱（已 '+age+' 秒未更新）','Weak signal ('+age+'s ago)')):connecting;
@@ -798,32 +908,279 @@ function renderExt(){
  }
  const error=extErrors[extUI.error];
  if(error)html+='<div class="ext-err">'+esc(X(...error))+'</div>';
- html+=note(X('切到外置传感器后，自动温控和主页均以外置数据为准，不再使用主板内置传感器。控制器持续被动监听外置传感器广播；连续 3 分钟无法读取时将报“温度失联”，自动模式会全速运行保护设备。','When using an external sensor, auto mode and the home screen ignore the onboard sensor. The controller listens continuously for sensor broadcasts; if lost for 3 minutes, auto mode runs at 100% for safety.'));
- const body=$('dlgB');setH(body,html);
- body.querySelectorAll('button').forEach(b=>{b.disabled=Boolean(lock||!b.dataset.a||b.dataset.a==='extSource'&&b.dataset.v==='1'&&!r||b.dataset.a==='extPair'&&!b.dataset.mac)});
+ return html;
 }
 
+/* ---- printer data (spec 6.2 defaults) ---- */
+const RULE0={during:'follow',offset:0,during_pct:60,after_pct:80,after_min:10},RULE_STEP={offset:5,during_pct:5,after_pct:5,after_min:1},RULE_LIM={offset:[-50,50],during_pct:[5,100],after_pct:[5,100],after_min:[0,60]};
+const isObj=v=>v&&typeof v==='object'&&!Array.isArray(v)?v:null,numOr=(v,d)=>typeof v==='number'&&Number.isFinite(v)?v:d,strOr=v=>typeof v==='string'?v:'',strList=v=>Array.isArray(v)?v.filter(x=>typeof x==='string'):[];
+function decodePrinter(s){
+ const c=isObj(s?.config)||{},p=isObj(s?.printer_status),pr=isObj(c.printer),r=isObj(c.print_rule)||{},pb=isObj(p?.probe),sup=p?.supported===true;
+ return{supported:sup,usage:sup&&c.usage===1?1:0,
+  printer:pr?{kind:strOr(pr.kind),ip:strOr(pr.ip),port:numOr(pr.port,0),fans:strList(pr.fans),serial:strOr(pr.serial),has_code:pr.has_code===true}:null,
+  rule:{during:r.during==='fixed'?'fixed':'follow',offset:numOr(r.offset,RULE0.offset),during_pct:numOr(r.during_pct,RULE0.during_pct),after_pct:numOr(r.after_pct,RULE0.after_pct),after_min:numOr(r.after_min,RULE0.after_min)},
+  kinds:strList(p?.kinds),conn:strOr(p?.conn),error:strOr(p?.error),name:strOr(p?.name),phase:strOr(p?.phase),after_left_s:numOr(p?.after_left_s,0),progress:(v=>v==null?null:Math.floor(v))(numOr(p?.progress,null)),printer_fan:numOr(p?.printer_fan,null),probing:p?.probing===true,probe_id:numOr(p?.probe_id,0),
+  probe:pb?{result:strOr(pb.result),ip:strOr(pb.ip),port:numOr(pb.port,0),name:strOr(pb.name),fans:(Array.isArray(pb.fans)?pb.fans:[]).filter(f=>isObj(f)&&typeof f.id==='string'&&f.id&&typeof f.pct==='number'&&Number.isFinite(f.pct)).map(f=>({id:f.id,pct:Math.floor(f.pct),suggested:f.suggested===true}))}:null};
+}
+let PR=decodePrinter(null);
+const fill=(k,o)=>t(k).replace(/\{(\w+)\}/g,(_,x)=>o[x]),fo=v=>v>0?`+${v}%`:v<0?`−${-v}%`:'0%';
+/* none / loading / print / after / idle / off (offline) / offafter (offline during After print) */
+function printerPhase(P){
+ if(!P.printer)return 'none';
+ const dead=P.conn==='offline'||(P.conn==='connecting'&&P.error==='auth');
+ if(P.phase==='after')return dead?'offafter':'after';
+ if(P.conn==='online')return P.phase==='printing'?'print':'idle';
+ return dead?'off':'loading';
+}
+const leftMin=P=>Math.ceil(P.after_left_s/60);
+function printerLine(P,target){
+ const k=printerPhase(P),n=Math.round(target),r=P.rule;
+ if(k==='none')return t('lineNone');if(k==='loading')return t('lineReading');if(k==='off')return t('linePrinterOff');if(k==='idle')return t('lineIdle');
+ if(k==='print')return r.during==='follow'?fill('lineFollow',{o:fo(r.offset),n}):fill('lineFixed',{n});
+ return fill('lineAfter',{m:leftMin(P),n})+(k==='offafter'?' · '+t('linePrinterOff'):'');
+}
+const ipOk=s=>/^(0|[1-9]\d{0,2})(\.(0|[1-9]\d{0,2})){3}$/.test(s)&&s.split('.').every(x=>+x<=255);
+const printerOn=()=>PR.supported&&PR.usage===1;
+const pname=()=>PR.name||PR.printer?.ip||t('prn');
+/* ---- printer cards (Auto tab) ---- */
+function printerCard(P,k,menu){
+ const off=k==='off'||k==='offafter',m=leftMin(P),on=live(),s=state;
+ const pc={print:['',t('pPrinting')],after:['warn',t('pAfter')],offafter:['warn',t('pAfter')],idle:['mute',t('pIdle')],off:['err',t('pOff')],loading:['mute',t('pLoad')]}[k];
+ const sub={print:P.progress==null?'':fill('printed',{n:P.progress}),after:fill('left',{m}),offafter:fill('leftOff',{m}),idle:t('waiting'),off:P.error==='auth'?t('eCode'):t('noReach'),loading:t('reading')}[k];
+ const total=P.rule.after_min*60,bar=k==='print'?P.progress||0:(k==='after'||k==='offafter')&&total?clamp(P.after_left_s/total*100,0,100):0;
+ const tg=Math.round(s.target),pct=v=>v==null?'--':v+'%',ours=k==='loading'?'--':!tg?t('stopped'):tg+'%',ar=k==='print'&&P.rule.during==='follow'?'→':'·';
+ const dm=s.calibrating?' class="dim" disabled':'',items=(P.printer.kind==='http'?`<button${dm} data-a="pfans"><span>${t('fansToFollow')}</span><em>${fill('nSel',{n:P.printer.fans.length})}</em></button>`:'')+`<button${dm} data-a="pchange"><span>${t('changePrinter')}</span></button><button class="red" data-a="premove"><span>${t('removePrinter')}</span></button>`;
+ return `<div class="card pcard"><div class="pc-head"><div class="pc-ico">${ic('printer',22,1.8)}</div><div class="pc-t"><b>${esc(pname())}</b><span><i class="dot${off?' off':''}"></i>${t(off?'pOff':'pOnline')}${sub?' · ':''}${k==='loading'?'<i class="spin sm"></i>':''}${sub}</span></div><span class="pill ${pc[0]}">${pc[1]}</span>${menu?`<button class="more${ui.menu?' on':''}" data-a="pmenu" aria-label="${t('pSet')}" ${on?'':'disabled'}>${ic('more',20)}</button>`:`<button class="link" data-a="go" data-v="curve">${t('edit')}${ic('chevR',15,2.4)}</button>`}</div>
+ <div class="pbar thin${k==='after'||k==='offafter'?' warn':''}"><i style="width:${bar}%"></i></div>
+ <div class="fstrip"><span>${t('pFan')} <b>${pct(P.printer_fan)}</b></span><span class="ar">${ar}</span><span>${t('ourFan')} <b class="ours">${ours}</b></span></div>${menu&&ui.menu?`<div class="menu">${items}</div>`:''}</div>`;
+}
+function emptyCard(){
+ return `<div class="card empty"><div class="ebig">${ic('printer',30,1.6)}</div><b>${t('noPrinter')}</b><p>${t('noPrinterS')}</p><button class="btn${state.calibrating?' dimmed':''}" data-a="padd">${ic('plus',18,2.4)}${t('addPrinter')}</button><p style="font-size:12px;margin-top:12px">${t('usageNow')}</p></div>`;
+}
+const stp=(f,v,lo,hi,cls)=>`<div class="stp ${cls||''}"><button data-hold="r${f}:-1" aria-label="−" ${live()&&!lo?'':'disabled'}>−</button><b>${v}</b><button data-hold="r${f}:1" aria-label="+" ${live()&&!hi?'':'disabled'}>+</button></div>`;
+function rulesCard(){
+ const R=ui.ruleDraft||PR.rule,fl=R.during==='follow',z=R.after_min===0,at=(f,v)=>[v<=RULE_LIM[f][0],v>=RULE_LIM[f][1]];
+ const d1=fl?stp('offset',fo(R.offset),...at('offset',R.offset)):stp('during_pct',R.during_pct+'%',...at('during_pct',R.during_pct)),sg=(v,l)=>`<button class="${(v==='follow')===fl?'act':''}" data-a="rule" data-v="during:${v}" ${live()?'':'disabled'}>${l}</button>`;
+ return `<div class="card rules"><div class="rl"><div class="rn">${t('pPrinting')}</div><div class="seg3">${sg('follow',t('follow'))}${sg('fixed',t('fixed'))}</div>${d1}</div>
+ <p class="rd">${fl?fill('rdFollow',{o:fo(R.offset)}):fill('rdFixed',{n:R.during_pct})}</p><div class="rsep"></div>
+ <div class="rl"><div class="rn">${t('pAfter')}</div>${stp('after_pct',R.after_pct+'%',z||at('after_pct',R.after_pct)[0],z||at('after_pct',R.after_pct)[1],'grow'+(z?' dis':''))}${stp('after_min',fill('nMin',{n:R.after_min}),...at('after_min',R.after_min))}</div>
+ <p class="rd">${z?t('rdAfter0'):fill('rdAfter',{p:R.after_pct,m:R.after_min})}</p><p class="rfoot">${t('rFoot')}</p></div>`;
+}
+function renderPrint(){
+ const k=printerPhase(PR);$('p-print').classList.toggle('one',k==='none');
+ setH($('prA'),k==='none'?emptyCard():printerCard(PR,k,true));setH($('prB'),k==='none'?'':rulesCard());
+}
+/* print_rule: steps only change the local draft; one full command goes out 600 ms after the last change (D13) */
+function ruleStep(f,d){
+ if(!live())return false;
+ const R={...(ui.ruleDraft||PR.rule)},n=clamp(R[f]+d*RULE_STEP[f],...RULE_LIM[f]);
+ if(n===R[f])return false;
+ R[f]=n;ui.ruleRev++;ui.ruleDraft=R;paint();pushRule(600);return true;
+}
+const pushRule=delay=>{const rev=ui.ruleRev;setting('print_rule',()=>({op:'print_rule',...ui.ruleDraft}),{delay,done:()=>{if(rev===ui.ruleRev){ui.ruleDraft=null;paint()}}})};
+const ruleFlush=()=>flushSetting('print_rule');
+/* U11: show the chosen value at once, then send it through the one entry (last choice wins) */
+function setOpt(key,value,make){
+ ui.opt[key]=value;paint();
+ /* the shown values stay until no command is left anywhere: an older reply does not redraw the page, so dropping one early would flash the old value */
+ setting('opt:'+key,()=>make(ui.opt[key]),{done:()=>{(ui.optEnd||(ui.optEnd=[])).push(key);if(Object.values(ui.sq).some(x=>x.busy||x.make||x.timer))return;ui.optEnd.forEach(k=>delete ui.opt[k]);ui.optEnd=[];paint()}});
+}
+const calGuard=()=>hintToast();
+/* ---- add / manage printer dialog ---- */
+let pf=null;
+const FANT=id=>{const i=id.indexOf(' ');return i<0?[id,id]:[id.slice(i+1),id.slice(0,i)]};
+function pfOpen(mode,ip){
+ if(calGuard())return;
+ pf={mode,step:'ip',ip:ip||(mode==='fans'?PR.printer.ip:''),code:'',serial:'',show:false,sel:null,exp:false,fans:[],port:0,pid:null,err:'',rt:0,rbusy:false,rpid:null};
+ dlg({pf:true,title:t(mode==='fans'?'fansToFollow':'addPrinter'),body:'',onClose:()=>{clearTimeout(pf?.rt);pf=null}});
+ if(mode==='fans')pfProbe();else pfRender();
+}
+function pfProbe(){
+ const p=pf;p.step='detect';p.pid=null;pfRender();
+ send({op:'printer_probe',ip:p.ip},next=>{p.pid=decodePrinter(next).probe_id}).then(ok=>{if(!ok&&pf===p){if(p.mode==='fans'){p.err='Nf';p.step='err'}else p.step='ip';pfRender()}});
+}
+/* detecting, connecting or saving: no x, the page has its own Cancel where one is allowed */
+const pfLock=()=>pf.step==='detect'||pf.step==='conn'||!!pf.busy;
+/* turn the device's probe / connection result into the next dialog step */
+function pfSync(){
+ const r=PR.probe;
+ if(pf.step==='detect'&&pf.pid!=null&&PR.probe_id===pf.pid&&!PR.probing&&r&&r.ip===pf.ip){
+  if(r.result==='http'){pf.fans=r.fans;pf.port=r.port;pf.name=r.name;pf.sel=pf.sel||(pf.mode==='fans'?PR.printer.fans.filter(id=>r.fans.some(f=>f.id===id)):[]);pf.exp=false;pf.step='fans'}
+  else if(r.result==='mqtt'&&PR.kinds.includes('mqtt')){pf.name=r.name;pf.step='code'}
+  else{pf.err=r.result==='not_found'?'Nf':r.result==='no_fans'?'Nofan':'Ns';pf.name=r.name;pf.step='err'}
+ }else if(pf.step==='fans'&&r&&r.result==='http'&&r.ip===pf.ip&&!PR.probing){pf.fans=r.fans;pf.sel=pf.sel.filter(id=>r.fans.some(f=>f.id===id))}
+ if(pf.step==='conn'&&PR.printer?.serial===pf.serial&&PR.printer.ip===pf.ip){
+  if(PR.conn==='online')pf.step='done';
+  else if(PR.error){pf.err=PR.error==='auth'?'Code':PR.error==='unreachable'?'Nf':'Ns';pf.step='err';pf.fromConn=true}
+ }
+}
+/* D28: the next refresh goes out 5 s after the previous probe ended, only while the fan page is open */
+function pfTick(){
+ const p=pf;
+ if(p.step!=='fans'){clearTimeout(p.rt);p.rt=0;p.rbusy=false;return}
+ if(p.rbusy){if(!PR.probing&&p.rpid!=null&&PR.probe_id>=p.rpid)p.rbusy=false;else return}
+ if(PR.probing||p.rt)return;
+ p.rt=setTimeout(()=>{p.rt=0;if(pf!==p||p.step!=='fans')return;p.rbusy=true;p.rpid=null;send({op:'printer_probe',ip:p.ip},n=>{p.rpid=decodePrinter(n).probe_id}).then(ok=>{if(!ok)p.rbusy=false})},5000);
+}
+const pfOk=()=>pf.busy?false:pf.step==='ip'?ipOk(pf.ip):pf.step==='code'?/^[A-Za-z0-9]{1,32}$/.test(pf.serial)&&/^[\x21-\x7E]{1,32}$/.test(pf.code):pf.step==='fans'?pf.sel.length>0:true;
+function pfHtml(){
+ const s=pf.step,fi=(l,id,v,ph,ty)=>`<span class="lbl">${l}</span><div class="field"><input id="${id}" type="${ty||'text'}" value="${esc(v)}" placeholder="${ph||''}" autocomplete="off" spellcheck="false" ${pf.busy?'disabled':''}>${id==='pfCode'?`<button class="eye" data-a="pf" data-v="eye" aria-label="${t('accCode')}">${ic('eye',18)}</button>`:''}</div>`;
+ const found=(a,b)=>`<div class="found"><div class="pc-ico">${ic('printer',22,1.8)}</div><div><b>${a}</b><span>${b}</span></div></div>`;
+ const btn=(v,l,cls)=>`<button class="btn ${cls||''}" id="pfBtn_${v}" data-a="pf" data-v="${v}" ${cls==='ghost'||pfOk()?'':'disabled'}>${l}</button>`;
+ const two=(a,b)=>`<div class="dlg-btns"><button data-a="pf" data-v="${a[0]}">${a[1]}</button><button class="primary" data-a="pf" data-v="${b[0]}">${b[1]}</button></div>`;
+ if(s==='ip'){const bad=pf.ip&&!ipOk(pf.ip);return `<p class="s">${t('ipHelp')}</p><span class="lbl">${t('ipLabel')}</span><div class="field${bad?' bad':''}" id="pfIpBox"><input id="pfIp" inputmode="decimal" value="${esc(pf.ip)}" autocomplete="off" spellcheck="false"></div><p class="help" id="pfIpHelp"${bad?' hidden':''}>${t('ipEg')}</p><p class="ferr" id="pfIpErr"${bad?'':' hidden'}>${t('ipBad')}</p>${btn('next',t('next'))}`}
+ if(s==='detect')return `<div class="wait"><div class="spin"></div><b>${t('looking')}</b><span>${esc(pf.ip)} · ${t('upTo15')}</span></div>${btn('cancel',t('cancel'),'ghost')}`;
+ if(s==='fans'){
+  const selected=pf.fans.filter(f=>pf.sel.includes(f.id)),mx=Math.max(0,...selected.map(f=>f.pct));
+  const summary=selected.length?selected.map(f=>esc(FANT(f.id)[0])).join(lang==='en'?', ':'、'):t('noneSel');
+  const list=`<div class="flist">${pf.fans.map(f=>{const [n,ty]=FANT(f.id),on=pf.sel.includes(f.id);return `<button class="fi" data-a="pfpick" data-id="${esc(f.id)}" role="checkbox" aria-checked="${on}" ${pf.busy||(!on&&pf.sel.length>=8)?'disabled':''}><span class="cb${on?' on':''}">${on?ic('check',14,3.2):''}</span><span class="t"><b class="mono">${esc(n)}</b><small>${esc(ty)}</small></span><span class="v">${f.pct}%</span></button>`}).join('')}</div>${selected.length>1?`<div class="picksum"><div>${fill('fansPick',{n:selected.length,x:mx})}</div></div>`:''}${pf.sel.length>=8?`<p class="help">${t('maxFans')}</p>`:''}`;
+  if(pf.mode==='fans')return `<p class="s">${esc(pname())} · ${t('refresh5')}</p>${list}${btn('fansOk',t(pf.busy?'nameSaving':'save'))}`;
+  return `${found(esc(pf.name||pf.ip),esc(pf.ip)+' · '+t('online'))}<button class="ftog${pf.exp?' on':''}" data-a="pf" data-v="fansToggle" aria-expanded="${!!pf.exp}" ${pf.busy?'disabled':''}><span class="ftog-t"><b>${t('fansToFollow')}</b><small>${summary}</small></span><span class="ftog-r"><span${selected.length?'':' class="red"'}>${fill('nSel',{n:selected.length})}</span>${ic('chevD',16)}</span></button>${pf.exp?`<p class="help">${t('fansHelp')}</p>${list}`:''}${btn('fansOk',t(pf.busy?'nameSaving':'done'))}`;
+ }
+ if(s==='code')return `${found(t('found'),esc(pf.ip)+' · '+t('needCode'))}${fi(t('accCode'),'pfCode',pf.code,'',pf.show?'text':'password')}${fi(t('serial'),'pfSerial',pf.serial,t('serialPh'))}<p class="help">${t('codeHelp')}</p>${btn('connect',t(pf.busy?'connPrinter':'connect'))}`;
+ if(s==='conn')return `<div class="wait"><div class="spin"></div><b>${t('connPrinter')}</b><span>${esc(pf.ip)}</span></div>${btn('cancel',t('cancel'),'ghost')}`;
+ if(s==='done'){const R=PR.rule;return `<div class="res"><div class="rbig ok">${ic('check',30,2.8)}</div><b>${fill('added',{n:esc(pname())})}</b></div><div class="sum"><div><span>${t('pPrinting')}</span><b>${R.during==='follow'?fill('doneFollow',{o:fo(R.offset)}):fill('doneFixed',{n:R.during_pct})}</b></div><div><span>${t('pAfter')}</span><b>${R.after_min?`${R.after_pct}% · ${fill('nMin',{n:R.after_min})}`:t('noExtra')}</b></div></div><p class="help" style="margin-top:10px">${t('addedHelp')}</p>${btn('close',t('done'))}`}
+ const E={Nf:[ic('search',28),'err',['editIp','ip'],['retry','retry'],{ip:esc(pf.ip)}],Ns:[ic('alert',28),'warn',['editIp','ip'],['close','close'],{ip:esc(pf.ip)}],Code:[ic('lock',28),'err',['close','close'],['refill','code'],{}],Nofan:[ic('alert',28),'warn',['close','close'],['recheck','retry'],{n:esc(pf.name||pf.ip)}]}[pf.err],eb=pf.err;
+ return `<div class="res"><div class="rbig ${E[1]}">${E[0]}</div><b>${t('e'+eb)}</b><p>${fill('e'+eb+'S',E[4])}</p></div>`+two([E[2][1],t(E[2][0])],[E[3][1],t(E[3][0])]);
+}
+function pfRender(){if(!pf||!$('dlgB'))return;pfSync();pfTick();const l=pfLock();if(dl)dl.lock=l;const x=$('layer').querySelector('.dlg-h .x');if(x)x.hidden=l;setH($('dlgB'),pfHtml())}
+function pfAct(v){
+ const p=pf;
+ if(v==='close')return closeDlg();
+ if(v==='cancel'){p.step=p.step==='conn'?'code':'ip';return pfRender()}
+ if(v==='retry'&&p.fromConn){p.fromConn=false;p.step='code';return pfRender()}
+ if(v==='next'||v==='retry'){p.fromConn=false;return pfProbe()}
+ if(v==='ip'||v==='code')p.step=v;
+ else if(v==='fansToggle'){if(!p.busy)p.exp=!p.exp}
+ else if(v==='eye')p.show=!p.show;
+ else if(v==='connect'){p.busy=true;pfRender();return send({op:'printer_set',kind:'mqtt',ip:p.ip,serial:p.serial,code:p.code}).then(ok=>{p.busy=false;if(ok&&pf===p)p.step='conn';pfRender()})}
+ else if(v==='fansOk'){p.busy=true;pfRender();return send({op:'printer_set',kind:'http',ip:p.ip,port:p.port,fans:p.sel}).then(ok=>{p.busy=false;if(pf!==p)return;if(ok&&p.mode==='fans'){p.lock=false;if(dl)dl.lock=false;closeDlg();return}if(ok)p.step='done';pfRender()})}
+ pfRender();
+}
+function pfInput(e){
+ const id=e.target.id;if(!pf||!/^pf(Ip|Code|Serial)$/.test(id))return;
+ pf[{pfIp:'ip',pfCode:'code',pfSerial:'serial'}[id]]=e.target.value.trim();
+ const b=$('pfBtn_next')||$('pfBtn_connect');if(b)b.disabled=!pfOk();
+ if(id==='pfIp'){const bad=pf.ip&&!ipOk(pf.ip);$('pfIpBox').classList.toggle('bad',!!bad);$('pfIpHelp').hidden=!!bad;$('pfIpErr').hidden=!bad}
+}
+/* ---- settings (multi-level menu) ---- */
+const TOP=['name','run','cal','fw','about','look'],PAR={scene:'run',src:'run',power:'run',fancal:'cal',offset:'cal',net:'about',lang:'about',info:'about'};
+const TT={root:'tAbout',name:'sName',run:'sRun',cal:'sCal',fw:'sFw',about:'sAbout',look:'appearance',scene:'usage',src:'srcT',power:'power',fancal:'calibration',offset:'offsetT',net:'network',lang:'language',info:'devInfo'};
+const ICO={name:'pencil',run:'run',cal:'target',fw:'download',about:'info',look:'moon',scene:'scene',src:'thermo',power:'zap',fancal:'fan',offset:'sliders',net:'wifi',lang:'globe',info:'card'};
+const nq=matchMedia('(max-width:759px)'),narrow=()=>nq.matches;
+const extOK=()=>state?.ext_status?.supported===true;
+const POWERS=['restore','off','autoPower'];
+function prepare(id){
+ if(id==='name')ui.nameDraft=state?.name||'';
+ if((id==='offset'||id==='cal')&&state&&offsetSupported(state)){[offsetUI.temp,offsetUI.hum]=offsetSaved();offsetUI.error='';offsetUI.saving=false}
+ if((id==='src'||id==='run')&&state&&extOK()){const x=state.ext_status;Object.assign(extUI,{error:'',target:'',expand:false,empty:false,participated:false,observedScan:x.scanning===true,stoppedByThisClient:false,prevScanning:x.scanning===true,prevBinding:x.binding===true,bindPending:false,scanId:Number(x.scan_id)||0,scanIDBeforeStart:0,startedScanId:0,participatedScanId:0})}
+}
+function goSet(id){
+ const p=PAR[id];ui.stack=['root'];
+ if(id!=='root'){if(p){prepare(p);ui.stack.push(p)}prepare(id);ui.stack.push(id)}
+ ui.sel=p||id;prepare(ui.sel);
+}
+function popPage(){
+ if(ui.nameSaving||(ui.stack.at(-1)==='offset'&&offsetUI.saving))return;
+ if(ui.stack.length<2)return;const id=ui.stack.at(-1);
+ if(id==='fw'&&ui.up)return;
+ ui.stack.pop();ui.anim='out';paint();scrollTo(0,0);
+}
+const nameOk=()=>{const s=(ui.nameDraft||'').trim();return live()&&!!s&&Array.from(s).length<=20&&new TextEncoder().encode(s).length<=63&&s!==(state.name||'')};
+const calInfo=()=>state.calibrating?{t:`${t('calibrating')} ${Math.round(state.progress)}%`}:valid()?{t:t('calibrated')}:{t:t('notCal'),w:1};
+function srcInfo(){
+ if(!extOK())return{t:''};
+ const x=state.ext_status;
+ if(!state.config.sensor_source)return{t:t('srcBuiltin')};
+ return x.state==='lost'?{t:t('srcLostT'),w:1}:x.battery_pct!=null&&x.battery_pct<=20?{t:t('srcLow'),w:1}:{t:t('srcExt')};
+}
+const offSum=()=>{const [a,b]=offsetSaved();return !a&&!b?X('默认','Default'):[a?offsetFormat(a,true):'',b?offsetFormat(b,false):''].filter(Boolean).join(' / ')};
+const runInfo=()=>{const s=srcInfo(),p=[PR.supported?t(PR.usage?'prn':'gen'):'',s.t].filter(Boolean);return{t:p.length?p.join(' · '):t(POWERS[state.config.power]||'restore'),w:s.w}};
+function srow(o){
+ return `<button class="row${o.dim?' dim':''}${o.sel?' sel':''}${o.red?' red':''}" data-a="${o.dim?'offline':o.a}" data-v="${o.v||''}" ${o.sel?'aria-current="page"':''}>${o.i?`<span class="ri">${ic(o.i,17)}</span>`:''}<span class="rt">${o.t}</span>${o.val?`<span class="rv${o.w?' warn':''}">${o.val}</span>`:''}${o.nochev?'':`<span class="chev">${ic('chevR',16)}</span>`}</button>`;
+}
+const kvr=(k,v,cls)=>`<div class="row kv"><span class="rt">${k}</span><span class="rv ${cls||''}">${v}</span></div>`;
+const lst=h=>`<div class="opts">${h}</div>`,sub=h=>`<div class="sub-h">${h}</div>`;
+const fwRow=()=>live()?esc(state.version):'';
+const B={
+ name:()=>({foot:t('nameIntro'),body:`<div class="field"><input id="nameIn" maxlength="20" autocomplete="off" aria-label="${t('sName')}" value="${esc(ui.nameDraft)}" ${live()&&!ui.nameSaving?'':'disabled'}><span class="cnt" id="nameCnt">${Array.from(ui.nameDraft).length}/20</span></div><button class="btn" id="nameSave" data-a="nameSave" ${narrow()?'':'style="max-width:200px" '}${nameOk()&&!ui.nameSaving?'':'disabled'}>${t(ui.nameSaving?'nameSaving':'save')}</button>`}),
+ scene:()=>{const u=ui.opt.usage??PR.usage,d=!live()||(state.calibrating&&'cal');return{foot:'',pill:d===true?'':t(u?'prn':'gen'),body:lst(opt(t('gen'),!u,'usage',0,t('usageGen'),d)+opt(t('prn'),!!u,'usage',1,t('usagePrn'),d))+(u&&!PR.printer?`<div class="uhint"><div class="t">${t('usageNoPrinter')}</div><button class="lk${state.calibrating?' dimmed':''}" data-a="padd">${t('addShort')}</button></div>`:'')+`<p class="note">${t('usageGoto')} <button class="lk" data-a="go" data-v="curve">${t('toAuto')}</button></p>`}},
+ power:()=>{const p=ui.opt.power??state.config.power,d=!live();return{foot:'',pill:d?'':t(POWERS[p]||'restore'),body:lst([['restore','restoreS'],['off','offS2'],['autoPower',PR.usage?'autoPowerP':'autoPowerS']].map(([k,s],i)=>opt(t(k),p===i,'setPower',i,t(s),d)).join(''))}},
+ src:()=>{const s=srcInfo();return{foot:'',pill:live()?s.t:'',pillCls:s.w?'warn':'',body:`<div id="extBox">${extBody()}</div>`}},
+ fancal:()=>({foot:state.calibrating?'':t('calStepsS'),pill:live()?calInfo().t:'',pillCls:calInfo().w?'warn':'',body:`<div class="cal2"><div id="calMain"></div><div><div id="calRes"></div></div></div><p class="note">${t('pctNote')}</p>`}),
+ offset:()=>({foot:X('仅修正主板内置传感器的温湿度读数，不影响外置传感器。','Adjusts only the built-in sensor readings. External sensors are unaffected.'),pill:live()?offSum():'',body:offsetBody()}),
+ fw:()=>{const p=ui.up,busy=!live()||state.calibrating;return{foot:t('updateHelp'),pill:live()?esc(state.version):'',pillCls:'mute',body:lst(kvr(t('version'),esc(state.version)))+`<label class="file"${busy||p?' style="opacity:.4"':''}>${ic('download',20)}<span id="fName">${ui.file?esc(ui.file.name):t('chooseFile')}</span><input type="file" id="fIn" accept=".bin" ${busy||p?'disabled':''}></label>`+(p?`<div style="margin-top:16px"><div class="pbar"><i style="width:${p.pct}%"></i></div><p class="note">${p.text}</p></div>`:`<button class="btn" data-a="${live()?'upload':'offline'}" ${ui.file&&live()&&!state.calibrating?'':'disabled'} style="${narrow()?'':'max-width:240px'}">${t('upload')}</button>`)+(state.calibrating?`<p class="note">${t('fwBusy')}</p>`:'')}},
+ net:()=>{const s=state,on=live(),P=v=>on?(v?esc(v):t('pending')):'—';return{foot:'',pill:on?esc(s.ssid||''):'',body:lst(kvr(t('wifiState'),on?`<i class="dot${s.wifi?'':' off'}"></i>${t(s.wifi?'online':'disconnected')}`:'—')+kvr(t('ssid'),P(s.ssid))+kvr(t('ip'),P(s.ip))+kvr(t('wifiSignal'),on&&Number.isFinite(s.rssi)?`${bars(s.rssi)}${s.rssi} dBm · ${t(s.rssi>=-60?'strong':s.rssi>=-72?'fair':'weak')}`:'—')+kvr(t('gateway'),P(s.gateway))+kvr(t('mac'),P(s.mac))+kvr(t('ap'),on?t(s.ap_active?'apOn':'apOff'):'—'))}},
+ lang:()=>{const en=state.config.english,d=!live();return{foot:t('langIntro'),pill:d?'':en?'English':'中文',body:lst(opt('中文',!en,'setLang',0,'',d)+opt('English',en,'setLang',1,'',d))}},
+ info:()=>{const s=state,on=live();return{foot:'',body:lst(kvr(t('webConn'),`<i class="dot${on?'':' off'}"></i>${t(on?'online':'offShort')}`)+kvr(t('version'),esc(s.version))+kvr(t('pwm'),on?fmt(s.output)+'%':'—')+kvr(t('actualRpm'),on?fmt(s.rpm)+' RPM':'—')+kvr(t('uptime'),on&&Number.isFinite(s.uptime)?upt(s.uptime):'—')+kvr(t('heap'),on&&Number.isFinite(s.free_heap)?Math.round(s.free_heap/1024)+' KB':'—'))}},
+ reset:()=>({foot:t('resetHelp'),body:`<button class="btn danger" data-a="${!live()?'offline':state.calibrating?'resetBusy':'reset'}" style="${narrow()?'':'max-width:240px'}${!live()||state.calibrating?';opacity:.4':''}">${ic('rotate',18)}${t('factoryReset')}</button>${resetNote?`<p class="note" id="resetStatus" role="status" style="color:var(--warn)">${t(resetNote)}</p>`:''}`}),
+ look:()=>({foot:'',pill:t(theme),pillCls:'mute',body:lst(['sys','light','dark'].map(k=>opt(t(k),theme===k,'setTheme',k)).join(''))})
+};
+function blk(k,cls){
+ const b=B[k]();
+ return `<section class="card blk${cls?' '+cls:''}" aria-label="${t(TT[k]||'factoryReset')}"><div class="blk-h"><span class="ri">${ic(ICO[k]||'rotate',17)}</span><div class="tx"><b>${t(TT[k]||'factoryReset')}</b></div>${b.pill?`<span class="pill ${b.pillCls||''}">${b.pill}</span>`:''}</div>${b.body}${b.foot?`<p class="note">${b.foot}</p>`:''}</section>`;
+}
+/* wide: left menu + blocks */
+function navRows(sel){
+ const off=!live(),c=calInfo(),s=srcInfo();
+ const r=(k,o)=>srow(Object.assign({i:ICO[k],t:t(TT[k]),a:'sel',v:k,sel:sel===k,nochev:1},o));
+ return `<div class="grp-lbl">${t('gDevice')}</div><div class="card grp">${r('name',{dim:off})}${r('run',{dim:off,val:!off&&s.w?s.t:'',w:1})}${r('cal',{dim:off,val:!off&&(c.w||state.calibrating)?c.t:'',w:c.w})}${r('fw',{dim:off,val:off?'':esc(state.version)})}${r('about')}</div><div class="grp-lbl">${t('gThis')}</div><div class="card grp">${r('look')}</div>`;
+}
+function pane(k){
+ let h=`<div class="pane-h"><h2>${t(TT[k])}</h2></div>`;
+ if(k==='run')h+=`<div class="bgrid"><div class="bcol">${PR.supported?blk('scene'):''}${blk('power')}</div><div class="bcol">${extOK()?blk('src'):''}</div></div>`;
+ else if(k==='cal')h+=blk('fancal')+(offsetSupported(state)?blk('offset'):'');
+ else if(k==='about')h+=`<div class="bgrid"><div class="bcol">${blk('net')}${blk('lang')}</div><div class="bcol">${blk('info')}</div></div>${blk('reset','dz')}`;
+ else h+=`<div class="narrowmax">${blk(k)}</div>`;
+ return h;
+}
+/* narrow: pushed pages */
+function narrowRoot(){
+ const off=!live(),r=runInfo(),c=calInfo(),R=(k,o)=>srow(Object.assign({i:ICO[k],t:t(TT[k]),a:'push',v:k},o));
+ return `<div class="grp-lbl">${t('gDevice')}</div><div class="card grp">${R('name',{val:esc(state.name||''),dim:off})}${R('run',{val:off?'':r.t,w:r.w,dim:off})}${R('cal',{val:off?'':c.t,w:c.w,dim:off})}${R('fw',{val:fwRow(),dim:off})}${R('about')}</div><div class="grp-lbl">${t('gThis')}</div><div class="card grp">${R('look',{val:t(theme)})}</div>`;
+}
+function narrowList(id){
+ const off=!live(),R=(k,o)=>srow(Object.assign({i:ICO[k],t:t(TT[k]),a:'push',v:k},o)),s=srcInfo();
+ if(id==='run')return `<div class="card grp">${PR.supported?R('scene',{val:t(PR.usage?'prn':'gen')}):''}${extOK()?R('src',{val:s.t,w:s.w}):''}${R('power',{val:t(POWERS[state.config.power]||'restore')})}</div>`;
+ if(id==='cal')return `<div class="card grp">${R('fancal',{val:calInfo().t,w:calInfo().w})}${offsetSupported(state)?R('offset',{val:offSum()}):''}</div>`;
+ return `<div class="card grp">${R('net',{val:live()?esc(state.ssid||''):t('disconnected')})}${R('lang',{val:state.config.english?'English':'中文',dim:off})}${R('info')}</div><div style="height:22px"></div><div class="card grp"><button class="row red${off||state.calibrating?' dim':''}" data-a="${off?'offline':state.calibrating?'resetBusy':'reset'}"><span class="rt">${t('factoryReset')}</span></button></div><p class="note" style="margin:8px 8px 0">${t('resetHelp')}</p>`;
+}
+function narrowSettings(){
+ const id=ui.stack.at(-1);
+ if(id==='root')return narrowRoot();
+ const par=ui.stack.at(-2),nb=`<div class="navb">${(id==='fw'&&ui.up)||(id==='name'&&ui.nameSaving)||(id==='offset'&&offsetUI.saving)?'<span></span>':`<button class="back" data-a="back" aria-label="${t('back')}">${ic('chevL',24,2.6)}</button>`}<h1>${t(TT[id])}</h1><span></span></div>`;
+ if(['run','cal','about'].includes(id))return nb+narrowList(id);
+ const b=B[id]();return nb+b.body+(b.foot?`<p class="note" style="margin:10px 6px 0">${b.foot}</p>`:'');
+}
+function settingsHtml(){
+ const a=ui.anim;ui.anim='';
+ return narrow()?`<div class="sx ${a==='in'?'slin':a==='out'?'slout':''}">${narrowSettings()}</div>`:`<div class="set sx"><nav class="snav" aria-label="${t('tAbout')}">${navRows(ui.sel)}</nav><div class="spane">${pane(ui.sel)}</div></div>`;
+}
+function renderSettings(){
+ const sub=narrow()&&ui.stack.length>1;document.body.classList.toggle('subpg',sub);
+ setH($('p-about'),settingsHtml());
+ if($('calMain'))renderCal();
+ if($('offsetBox'))renderOffset();
+ if($('extBox'))$('extBox').querySelectorAll('button').forEach(b=>{b.disabled=Boolean(extUI.lock||!b.dataset.a||b.dataset.a==='extPair'&&!b.dataset.mac)});
+}
 const A={
- offsetDlg:openOffset,
  offsetStep:e=>{if(offsetHold.suppress){offsetHold.suppress=false;return}offsetStep(e.dataset.key,+e.dataset.dir)},
  offsetSave:()=>saveOffset(false),
  offsetReset:()=>saveOffset(true),
- extDlg:openExt,
- extSource:e=>extSend('ext_source',{source:Number(e.dataset.v)}),
+ extSource:e=>{const v=Number(e.dataset.v);if(extUI.lock||v===(ui.opt.src??state.config.sensor_source))return;extUI.error='';setOpt('src',v,x=>({op:'ext_source',source:x}))},
  extScan:()=>{extUI.expand=true;extUI.empty=false;extUI.participated=false;extUI.observedScan=false;extUI.prevScanning=false;extUI.participatedScanId=0;extUI.startedScanId=0;extUI.scanIDBeforeStart=Number(state.ext_status?.scan_id)||0;extUI.stoppedByThisClient=false;return extSend('ext_scan_start',{},next=>{const id=Number(next?.ext_status?.scan_id)||0;if(id>0&&id!==extUI.scanIDBeforeStart){extUI.participated=true;extUI.startedScanId=id}}).then(ok=>{if(!ok){extUI.participated=false;extUI.empty=false;extUI.startedScanId=0;paint()}return ok;})},
  extStop:()=>extSend('ext_scan_stop',{},()=>{extUI.stoppedByThisClient=true;extUI.empty=false;extUI.participatedScanId=0;}),
  extCancel:async()=>{if(state.ext_status?.scanning){const ok=await A.extStop();if(!ok&&state.ext_status?.scanning)return;}extUI.expand=false;extUI.error='';paint()},
  extPair:e=>{const mac=normMac(e.dataset.mac);const r=(state.ext_status?.scan_results||[]).find(it=>it&&normMac(it.mac)===mac);if(!r)return;extUI.target=mac;extUI.empty=false;extUI.participatedScanId=0;extUI.startedScanId=0;extUI.bindPending=true;extUI.participated=false;extUI.observedScan=false;extUI.empty=false;return extSend('ext_bind',{driver:r.driver,mac,name:r.name||''},()=>{extUI.bindPending=false;}).then(ok=>{extUI.bindPending=false;if(!ok)extUI.target='';return ok;})},
- extUnbind:async()=>{const ok=await ask(X('解除绑定外置传感器？','Unbind external sensor?'),X('解绑后将自动切回内置传感器。','The fan will switch back to the built-in sensor.'),X('解除绑定','Unbind'),'danger');if(live()&&state.ext_status?.supported===true)openExt();if(ok&&live()&&!state.calibrating&&!state.ext_status?.binding&&state.config?.ext_sensor)await extSend('ext_unbind')},
- go:e=>{if(ui.tab==='curve'&&e.dataset.v!=='curve'&&(curveTimer||(dirty&&!curveSaving&&!curveFail)))saveCurve();ui.tab=e.dataset.v;paint();scrollTo(0,0)},
- power:()=>{if(live())send({op:'enable',value:!state.config.enabled})},
- mode:async e=>{if(busyGuard())return;const a=e.dataset.m==='1',c=state.config;if(a===c.automatic)return;if(a&&!valid()&&!c.prompt_seen)return firstPrompt(true);
-  await send({op:'auto',value:a})},
- preset:e=>{if(busyGuard())return;const v=+e.dataset.v;let unit=state.config.manual_unit&&valid()?1:0,value=unit?Math.round(rpmFor(v)/25)*25:v;if(unit&&value<=0){unit=0;value=v}manualDirty=false;send({op:'manual',unit,value})},
- custom:()=>{if(customHeld){customHeld=false;return}if(busyGuard())return;const c=state.config;if(!c.custom)return toast(t('customHint'));manualDirty=false;send({op:'manual',value:c.custom,unit:c.custom_unit})},
- swap:()=>{if(!live()||state.calibrating)return;if(!valid()){if(state.config.enabled)toast(t('needCal'));return}const c=state.config;
-  if(!state.config.enabled){ui.unit=ui.unit?0:1;dkey='';paint();return}
-  if(manualMode()){const u=c.manual_unit?0:1,v=u?clamp(Math.round(rpmFor(c.manual)/25)*25,0,maxR()):Math.max(1,Math.round(pwmFor(c.manual)));manualDirty=false;send({op:'manual',unit:u,value:v})}
+ extUnbind:async()=>{const ok=await ask(X('解除绑定外置传感器？','Unbind external sensor?'),X('解绑后将自动切回内置传感器。','The fan will switch back to the built-in sensor.'),X('解除绑定','Unbind sensor'),'danger');if(ok&&live()&&!state.calibrating&&!state.ext_status?.binding&&state.config?.ext_sensor)await extSend('ext_unbind')},
+ go:e=>{if(e.dataset.v!==ui.tab)ruleFlush();if(ui.tab==='curve'&&e.dataset.v!=='curve'&&(curveTimer||(dirty&&!curveSaving&&!curveFail)))saveCurve();ui.tab=e.dataset.v;paint();scrollTo(0,0)},
+ power:()=>{if(live())setOpt('enable',!enabledShown(),v=>({op:'enable',value:v}))},
+ mode:e=>{if(busyGuard())return;const a=e.dataset.m==='1';if(a===autoShown())return;setOpt('auto',a,v=>({op:'auto',value:v}))},
+ preset:e=>{if(busyGuard())return;const v=+e.dataset.v;let unit=state.config.manual_unit&&valid()?1:0,value=unit?Math.round(rpmFor(v)/25)*25:v;if(unit&&value<=0){unit=0;value=v}manualDirty=false;setting('manual',()=>({op:'manual',unit,value}))},
+ custom:()=>{if(customHeld){customHeld=false;return}if(busyGuard())return;const c=state.config;if(!c.custom)return toast(t('customHint'));manualDirty=false;setting('manual',()=>({op:'manual',value:c.custom,unit:c.custom_unit}))},
+ swap:()=>{if(!live()||state.calibrating)return;if(!valid()){if(enabledShown())toast(t('needCal'));return}const c=state.config;
+  if(!enabledShown()){ui.unit=ui.unit?0:1;dkey='';paint();return}
+  if(manualMode()){const u=c.manual_unit?0:1,v=u?clamp(Math.round(rpmFor(c.manual)/25)*25,0,maxR()):Math.max(1,Math.round(pwmFor(c.manual)));manualDirty=false;setting('manual',()=>({op:'manual',unit:u,value:v}))}
   else ui.unit=ui.unit?0:1;dkey='';paint()},
  reconnect:()=>{retryBusy=true;paint();clearTimeout(pollTimer);if(!polling)poll()},
  cu:e=>{ui.cu=+e.dataset.v;paint()},
@@ -833,46 +1190,66 @@ const A={
  retryCurve:()=>{saveCurve()},
  calStart:async()=>{if(busyGuard())return;if(await ask(t('confirmCalT'),t('confirmCal'),t('startCal')))send({op:'calibrate'})},
  cancelCal:()=>{send({op:'cancel'})},
- rename:()=>{if(busyGuard())return;dlg({title:t('deviceName'),body:`<div class="field"><input id="nameIn" maxlength="20" autocomplete="off" value="${esc(state.name||'')}"><span class="cnt" id="nameCnt"></span></div><p class="note">${t('nameNote')}</p>`,btns:[[t('cancel'),'',()=>closeDlg()],[t('renameDevice'),'primary',()=>{const v=$('nameIn').value.trim();if(!v||Array.from(v).length>20||new TextEncoder().encode(v).length>63)return toast(t('rejected'),true);closeDlg();send({op:'rename',name:v})}]],mount:()=>{const i=$('nameIn'),f=()=>$('nameCnt').textContent=Array.from(i.value).length+'/20';i.oninput=f;f();i.onkeydown=e=>{if(e.key==='Enter')dl.btns[1][2]()};setTimeout(()=>i.focus(),50)}})},
- langDlg:()=>{if(busyGuard())return;const c=state.config;dlg({title:t('language'),body:`<div class="opts">${opt('中文',!c.english,'setLang',0)}${opt('English',c.english,'setLang',1)}</div><p class="note">${t('languageHelp')}</p>`})},
- setLang:async e=>{const en=e.dataset.v==='1';closeDlg();if(en===state.config.english)return;if(await ask(t('langT'),t('languageHelp'),t('restart')))if(await send({op:'config',config:{english:en}}))beginReboot()},
- powerDlg:()=>{if(busyGuard())return;const p=state.config.power;dlg({title:t('power'),body:`<div class="opts">${[['restore','restoreS'],['off','offS2'],['autoPower','autoPowerS']].map(([k,s],i)=>opt(t(k),p===i,'setPower',i,t(s))).join('')}</div><p class="note">${t('powerNote')}</p>`})},
- setPower:e=>{closeDlg();const v=+e.dataset.v;if(v!==state.config.power)send({op:'config',config:{power:v}})},
- themeDlg:()=>dlg({title:t('appearance'),body:`<div class="opts">${['sys','light','dark'].map(k=>opt(t(k),theme===k,'setTheme',k)).join('')}</div><p class="note">${t('appNote')}</p>`}),
- setTheme:e=>{theme=e.dataset.v;closeDlg();applyTheme()},
- ota:()=>{if(busyGuard())return;dlg({title:t('update'),body:`<p>${t('updateHelp')}</p><label class="file">${ic('download',20)}<span id="fName">${t('chooseFile')}</span><input type="file" id="fIn" accept=".bin"></label><div id="otaP" hidden style="margin-top:16px"><div class="pbar"><i id="otaBar" style="width:0"></i></div><p class="note" id="otaT"></p></div>`,btns:[[t('cancel'),'',()=>closeDlg()],[t('upload'),'primary',()=>otaGo()]],mount:()=>{const b=$('dlgBtns').lastChild;b.disabled=true;$('fIn').onchange=e=>{const f=e.target.files[0];$('fName').textContent=f?f.name:t('chooseFile');b.disabled=!f}}})},
+ tab:e=>{if(e.dataset.v==='about'&&ui.tab==='about')ui.stack=['root'];A.go(e)},
+ set:e=>{goSet(e.dataset.v);A.go({dataset:{v:'about'}})},
+ sel:e=>{ui.sel=e.dataset.v;prepare(ui.sel);paint();scrollTo(0,0)},
+ push:e=>{prepare(e.dataset.v);ui.stack.push(e.dataset.v);ui.anim='in';paint();scrollTo(0,0)},
+ back:()=>popPage(),
+ offline:()=>{if(!hintToast())toast(t('offlineEdit'),true)},
+ resetBusy:()=>toast(t('calBusyReset')),
+ extNoBind:()=>toast(t('srcNeedBind')),
+ nameSave:()=>{if(busyGuard()||!nameOk()||ui.nameSaving)return;const f=$('nameIn');ui.nameSaving=true;if(f){f.disabled=true;f.blur()}paint();send({op:'rename',name:ui.nameDraft.trim()}).then(ok=>{ui.nameSaving=false;if(ok)toast(t('saved'));if($('nameIn'))$('nameIn').disabled=!live();if(ok&&narrow())popPage();else paint()})},
+ calWait:()=>{hintToast()},
+ usage:e=>{if(calGuard()||+e.dataset.v===(ui.opt.usage??PR.usage))return;setOpt('usage',+e.dataset.v,v=>({op:'usage',value:v}))},
+ setLang:async e=>{if(busyGuard())return;const en=e.dataset.v==='1';if(en===state.config.english)return;if(await ask(t('langT'),t('languageHelp'),t('restart')))if(await send({op:'config',config:{english:en}}))beginReboot()},
+ setPower:e=>{if(busyGuard())return;const v=+e.dataset.v;if(v!==(ui.opt.power??state.config.power))setOpt('power',v,x=>({op:'config',config:{power:x}}))},
+ setTheme:e=>{theme=e.dataset.v;applyTheme()},
+ dismissCal:()=>{promptDismissed=true;paint();send({op:'prompt'}).then(ok=>{if(!ok){promptDismissed=false;paint()}})},
+ upload:async()=>{if(busyGuard())return;if(!await ask(t('uploadT'),t('uploadM'),t('uploadGo'),'danger'))return;await commandQueue;otaGo()},
+ padd:()=>{if(calGuard())return;A.go({dataset:{v:'curve'}});pfOpen('add')},
+ pmenu:()=>{ui.menu=!ui.menu;paint()},
+ pfans:()=>{ui.menu=false;pfOpen('fans')},
+ pchange:()=>{ui.menu=false;pfOpen('add',PR.printer.ip)},
+ premove:async()=>{ui.menu=false;paint();if(!live())return;if(await ask(t('rmT'),fill('rmS',{n:esc(pname())}),t('rm'),'danger'))send({op:'printer_remove'})},
+ rule:e=>{if(!live())return;const d=e.dataset.v.split(':')[1],R={...(ui.ruleDraft||PR.rule)};if(R.during===d)return;R.during=d;ui.ruleRev++;ui.ruleDraft=R;paint();pushRule(0)},
+ pf:e=>pfAct(e.dataset.v),
+ pfpick:e=>{const id=e.dataset.id;pf.sel=pf.sel.includes(id)?pf.sel.filter(x=>x!==id):[...pf.sel,id];pfRender()},
  reset:()=>requestFactoryReset(),
  dbtn:e=>dl.btns[+e.dataset.i][2](),
  close:()=>closeDlg()};
 function otaGo(){
- const file=$('fIn').files[0];if(!file||uploading)return;if(busyGuard())return;
+ const file=ui.file;if(!file||uploading)return;if(busyGuard())return;
  const form=new FormData(),xhr=new XMLHttpRequest();form.append('update',file,file.name);
- uploading=true;dl.lock=true;$('dlgBtns').hidden=true;$('otaP').hidden=false;$('otaT').textContent=t('uploading')+' 0%';let sent=false;
- const finish=(ok,msg)=>{uploading=false;if(dl)dl.lock=false;if(ok){closeDlg(true);beginReboot('updated')}else{closeDlg(true);toast(t(msg),true)}};
- xhr.upload.onprogress=e=>{if(!e.lengthComputable)return;const p=Math.min(100,Math.round(e.loaded/e.total*100));$('otaBar').style.width=p+'%';$('otaT').textContent=`${t('uploading')} ${p}%`};
- xhr.upload.onload=()=>{sent=true;$('otaBar').style.width='100%';$('otaT').textContent=t('installing')};
+ uploading=true;ui.up={pct:0,text:t('uploading')+' 0%'};paint();let sent=false;
+ const finish=(ok,msg)=>{uploading=false;ui.up=null;if(ok){ui.file=null;beginReboot('updated')}else{toast(t(msg),true);paint()}};
+ xhr.upload.onprogress=e=>{if(!e.lengthComputable)return;const p=Math.min(100,Math.round(e.loaded/e.total*100));ui.up={pct:p,text:`${t('uploading')} ${p}%`};paint()};
+ xhr.upload.onload=()=>{sent=true;ui.up={pct:100,text:t('installing')};paint()};
  xhr.onload=()=>finish(xhr.status===200&&/Successful/.test(xhr.responseText),'updateFailed');
- xhr.onerror=xhr.ontimeout=()=>sent?(uploading=false,dl&&(dl.lock=false),closeDlg(true),beginReboot('unconfirmed')):finish(false,'uploadFailed');
+ xhr.onerror=xhr.ontimeout=()=>sent?(uploading=false,ui.up=null,ui.file=null,beginReboot('unconfirmed')):finish(false,'uploadFailed');
  xhr.open('POST','/update');xhr.send(form);
 }
-document.addEventListener('click',e=>{const el=e.target.closest('[data-a]');if(!el||el.disabled)return;A[el.dataset.a]?.(el,e)});
+document.addEventListener('click',e=>{pressing=false;const lk=e.target.closest('[aria-disabled=true]');if(lk){hintToast();return}const lf=e.target.closest('label.file');if(lf&&hintToast()){e.preventDefault();return}const el=e.target.closest('[data-a]');if(ui.menu&&!e.target.closest('.menu,.more')){ui.menu=false;paint()}if(!el||el.disabled)return;A[el.dataset.a]?.(el,e)});
+document.addEventListener('change',e=>{if(e.target.id==='fIn'){ui.file=e.target.files[0]||null;paint()}});
+document.addEventListener('input',e=>{if(e.target.id==='nameIn'){ui.nameDraft=e.target.value;$('nameCnt').textContent=Array.from(e.target.value).length+'/20';document.querySelectorAll('#nameSave').forEach(b=>b.disabled=!nameOk()||!!ui.nameSaving)}else if(pf)pfInput(e)});
+document.addEventListener('keydown',e=>{if(e.key!=='Enter')return;if(e.target.id==='nameIn')A.nameSave();else if(pf&&/^pf/.test(e.target.id||'')&&pfOk()&&!pf.busy)pfAct(pf.step==='ip'?'next':'connect')});
 let customTimer=null,customHeld=false;
-document.addEventListener('pointerdown',e=>{if(e.button!==0||!e.target.closest('[data-a=custom]'))return;customHeld=false;customTimer=setTimeout(()=>{customHeld=true;if(busyGuard())return;const save=enabledNow()&&manual.value>0;if(!save&&!state.config.custom)return toast(t('customOff'));send({op:'custom',value:save?manual.value:0,unit:save?effUnit():0}).then(ok=>{if(ok)toast(t(save?'customSaved':'customCleared'))})},600)});
+document.addEventListener('pointerdown',e=>{if(e.button!==0||!e.target.closest('[data-a=custom]'))return;customHeld=false;customTimer=setTimeout(()=>{customHeld=true;if(busyGuard())return;const save=enabledNow()&&manual.value>0;if(!save&&!state.config.custom)return toast(t('customOff'));{const v=save?manual.value:0,u=save?effUnit():0;setting('custom',()=>({op:'custom',value:v,unit:u})).then(ok=>{if(ok)toast(t(save?'customSaved':'customCleared'))})}},600)});
 const stopCustom=()=>{clearTimeout(customTimer);customTimer=null};addEventListener('pointerup',stopCustom);addEventListener('pointercancel',stopCustom);addEventListener('blur',stopCustom);
 document.addEventListener('contextmenu',e=>{if(e.target.closest('[data-a=custom]'))e.preventDefault()});
-document.addEventListener('keydown',e=>{if(e.key==='Escape'&&dl)closeDlg();const tb=e.target.closest?.('.tab');if(tb&&(e.key==='ArrowRight'||e.key==='ArrowLeft'||e.key==='Home'||e.key==='End')){const i=TABS.findIndex(x=>x[0]===tb.dataset.v),n=TABS[e.key==='Home'?0:e.key==='End'?3:(i+(e.key==='ArrowRight'?1:3))%4][0];e.preventDefault();ui.tab=n;paint();document.querySelector(`.tab[data-v=${n}]`).focus()}});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&dl)closeDlg();const tb=e.target.closest?.('.tab');if(tb&&(e.key==='ArrowRight'||e.key==='ArrowLeft'||e.key==='Home'||e.key==='End')){const i=TABS.findIndex(x=>x[0]===tb.dataset.v),n=TABS[e.key==='Home'?0:e.key==='End'?TABS.length-1:(i+(e.key==='ArrowRight'?1:TABS.length-1))%TABS.length][0];e.preventDefault();ruleFlush();ui.tab=n;paint();document.querySelector(`.tab[data-v=${n}]`).focus()}});
 /* hold-to-repeat for -/+ */
-let hT=null,hI=null,hDirty=0;const stopHold=()=>{clearTimeout(hT);clearInterval(hI);hT=hI=null;if(hDirty===1)applyManual();else if(hDirty===2)scheduleCurveSave();hDirty=0};
-function hold(k,dv){if(k==='d'){if(!live())return false;if(state.calibrating){toast(t('busy'),true);return false}if(!manualMode()){toast(t('autoLocked'));return false}
+let hT=null,hI=null,hDirty=0;const stopHold=()=>{clearTimeout(hT);clearInterval(hI);hT=hI=null;if(hDirty===1)applyManual();else if(hDirty===2)saveCurve();hDirty=0};
+function hold(k,dv){if(k.length>1&&k[0]==='r')return ruleStep(k.slice(1),dv);if(k==='d'){if(hintToast())return false;if(!manualMode()){toast(t('autoLocked'));return false}
   const u=effUnit(),st=u?25:1,mx=u?maxR():100,cur=enabledNow()?manual.value:0,v=clamp(Math.round(cur/st)*st+dv*st,0,mx);if(v===cur)return false;
   manual.unit=u;manual.value=v;manualDirty=true;manualRevision++;hDirty=1;paint();return true}
  if(!live()||state.calibrating)return false;const D=draft.points,n=D[ui.node],t0=n[0],o0=n[1];
  if(k==='t')moveNode(D,ui.node,n[0]+dv,n[1]);else if(cuOn()){const r=displayCalRpm(rpmFor(n[1]))+dv*50;moveNode(D,ui.node,n[0],r<=0?0:clamp(Math.round(pwmFor(r)*10)/10,0,100))}else moveNode(D,ui.node,n[0],Math.round(n[1])+dv);
  if(n[0]===t0&&n[1]===o0)return false;markCurveEdit();hDirty=2;renderCurve();return true}
-document.addEventListener('pointerdown',e=>{const el=e.target.closest('[data-hold]');if(!el||el.disabled)return;e.preventDefault();stopHold();const [k,dv]=el.dataset.hold.split(':'),f=()=>{if(!hold(k,+dv)){clearInterval(hI);hI=null}};f();hT=setTimeout(()=>{hI=setInterval(f,60)},380)});
+document.addEventListener('pointerdown',e=>{const el=e.target.closest('[data-hold]');if(!el||el.disabled)return;if(el.getAttribute('aria-disabled')==='true'){hintToast();return}e.preventDefault();stopHold();const [k,dv]=el.dataset.hold.split(':'),f=()=>{if(!hold(k,+dv)){clearInterval(hI);hI=null}};f();hT=setTimeout(()=>{hI=setInterval(f,60)},380)});
 addEventListener('pointerup',stopHold);addEventListener('pointercancel',stopHold);addEventListener('blur',stopHold);
+addEventListener('pagehide',ruleFlush);document.addEventListener('visibilitychange',()=>{if(document.hidden)ruleFlush()});
 let rzT;addEventListener('resize',()=>{clearTimeout(rzT);rzT=setTimeout(paint,80)});
 /* ---- polling ---- */
-async function poll(){const epoch=commandEpoch;polling=true;try{if(!commandsPending&&!uploading){const next=await request();if(epoch===commandEpoch&&!commandsPending)render(next);}retryBusy=false;}catch(e){if(epoch!==commandEpoch||commandsPending)return;online=false;if(rebooting)rebooting.sawOffline=true;retryBusy=false;paint();}finally{polling=false;pollTimer=setTimeout(poll,dl?.external&&(state?.ext_status?.scanning||state?.ext_status?.binding)?1000:1500);}}
+async function poll(){const epoch=commandEpoch;polling=true;try{if(!commandsPending&&!uploading){const next=await request();if(epoch===commandEpoch&&!commandsPending)render(next);}retryBusy=false;}catch(e){if(epoch!==commandEpoch||commandsPending)return;online=false;if(rebooting)rebooting.sawOffline=true;retryBusy=false;paint();}finally{polling=false;pollTimer=setTimeout(poll,($('extBox')&&(state?.ext_status?.scanning||state?.ext_status?.binding))||(pf&&(pf.step==='detect'||pf.step==='conn'))?1000:1500);}}
 buildDial();bindDial();bindGraph();translate();applyTheme();requestAnimationFrame(frame);poll();
 </script></body></html>

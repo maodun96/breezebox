@@ -12,11 +12,11 @@ const setInterval=(fn,ms)=>{let id=++sequence;timers.set(id,{fn,at:now+ms,period
 const clearTimeout=id=>timers.delete(id),clearInterval=clearTimeout;
 function advance(ms){const end=now+ms;while(true){let next=[...timers.entries()].filter(([,v])=>v.at<=end).sort((a,b)=>a[1].at-b[1].at)[0];if(!next)break;let [id,v]=next;now=v.at;if(v.period)v.at+=v.period;else timers.delete(id);v.fn()}now=end}
 const document={addEventListener:(name,fn)=>listeners[name]=fn},addEventListener=(name,fn)=>listeners['window_'+name]=fn;
-let state={config:{temp_offset:0,humidity_offset:0},calibrating:false},online=true,dl={offset:true};
+let state={config:{temp_offset:0,humidity_offset:0},calibrating:false},online=true;const $=()=>({}),narrow=()=>false;
 const live=()=>online,clamp=(n,a,b)=>Math.max(a,Math.min(b,n)),X=(a,b)=>a;
 ''' + 'const offsetUI=' + code + r'''
 renderOffset=()=>{};
-const button={disabled:false,dataset:{key:'temp',dir:'1'},contains:x=>x===button,getBoundingClientRect:()=>({left:10,right:50,top:20,bottom:60})};
+const button={disabled:false,getAttribute:()=>null,dataset:{key:'temp',dir:'1'},contains:x=>x===button,getBoundingClientRect:()=>({left:10,right:50,top:20,bottom:60})};
 const down=()=>listeners.pointerdown({button:0,pointerId:1,target:{closest:()=>button}});
 const up=()=>listeners.window_pointerup({pointerId:1});
 const move=(id,x,y)=>listeners.pointermove({pointerId:id,clientX:x,clientY:y});
@@ -32,7 +32,8 @@ for(const [x,y] of [[9,40],[51,40],[30,19],[30,61]]){
  move(1,x,y);advance(500);assert.equal(offsetUI.temp,n+1);up();advance(0);assert.equal(offsetUI.temp,n+1);assert.equal(offsetHold.suppress,false);
 }
 offsetUI.temp=99;down();advance(400);assert.equal(offsetUI.temp,100);advance(500);assert.equal(offsetUI.temp,100);up();advance(0);
-offsetUI.temp=0;online=false;assert.equal(offsetStep('temp',1),false);online=true;state.calibrating=true;assert.equal(offsetStep('temp',1),false);state.calibrating=false;offsetUI.saving=true;assert.equal(offsetStep('temp',1),false);
+offsetUI.temp=0;online=false;assert.equal(offsetStep('temp',1),false);online=true;state.calibrating=true;assert.equal(offsetStep('temp',1),false);state.calibrating=false;offsetUI.saving=true;assert.equal(offsetStep('temp',1),false); // B class form: steppers are locked while the save is in flight
+
 assert.equal(offsetFormat(0,true),'0.0°C');assert.equal(offsetFormat(15,true),'+1.5°C');assert.equal(offsetFormat(-8,false),'-8%');
 assert.equal(offsetSupported({config:{temp_offset:'0',humidity_offset:0}}),false);assert.equal(offsetSupported({config:{temp_offset:0,humidity_offset:0}}),true);
 console.log('Sensor offset click, hold timing, stop conditions, limits and capability checks passed');

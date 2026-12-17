@@ -113,6 +113,12 @@ async def to_code(config):
             + "default: return nullptr;} } }"
         )
     )
+    # Type B printers: esp-mqtt over TLS. Its client exists only while such a printer is configured.
+    esp32.include_builtin_idf_component("mqtt")
+    esp32.request_tls()
+    # The printer's certificate is self-signed, so the TLS client must be allowed to skip chain verification.
+    esp32.add_idf_sdkconfig_option("CONFIG_ESP_TLS_INSECURE", True)
+    esp32.add_idf_sdkconfig_option("CONFIG_ESP_TLS_SKIP_SERVER_CERT_VERIFY", True)
     var = cg.new_Pvariable(config[CONF_ID])
     await cg.register_component(var, config)
     for name in [

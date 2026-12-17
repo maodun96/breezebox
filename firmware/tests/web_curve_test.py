@@ -38,7 +38,7 @@ words=re.search(r"/\* i18n: .*?/\* end i18n \*/",s_web,re.S).group()
 formatter=re.search(r"function calibrationText\(.*?\n\}\n",s_web,re.S).group()
 assert "const STAGES=['signal','rpm_table','verify','saving']" in s_web
 assert 'belowMin' not in s_web and 'g-min' not in s_web
-assert '<div class="card" id="calRes"></div><p class="note" data-t="pctNote"></p>' in s_web
+assert "<div id=\"calRes\"></div></div></div><p class=\"note\">${t('pctNote')}</p>" in s_web
 for key in ('howCal', 'calHelp', 'calRounding'):
     assert key not in s_web
 subprocess.run(['node','-e',words+"\n"+formatter+"\n"+"""
@@ -46,16 +46,16 @@ const assert=require('node:assert/strict');
 let lang='zh';const t=k=>words[lang][k]||k;
 for(const [k,v] of Object.entries(W))assert.equal(v.split('|').length,2,`one zh|en pair: ${k}`);
 for(const k of ['invalid','descending','resetFailed','updateFailed','offline','rejected','needCal','busy','noRoom'])assert.ok(words.zh[k]&&words.en[k],k);
-const labels={signal:['检查转速信号','Checking speed signal'],rpm_table:['测量转速表','Measuring RPM table'],verify:['复核最低档','Verifying minimum'],saving:['保存结果','Saving'],no_rpm:['没有转速信号，请检查接线','No speed signal. Check the wiring.'],save_failed:['保存失败，请重试','Save failed. Try again.'],calibration_timeout:['校准超时，请重试','Calibration timed out. Try again.'],invalid_calibration:['校准结果无效，已保留原设置','Invalid result. Previous settings kept.']};
+const labels={signal:['检查转速信号','Checking RPM signal'],rpm_table:['测量转速表','Measuring RPM table'],verify:['复核最低档','Verifying minimum speed'],saving:['保存结果','Saving results'],no_rpm:['没有转速信号，请检查接线','No RPM signal. Check the wiring.'],save_failed:['保存失败，请重试','Save failed. Try again.'],calibration_timeout:['校准超时，请重试','Calibration timed out. Try again.'],invalid_calibration:['校准结果无效，已保留原设置','Invalid calibration. Previous settings retained.']};
 for(const [k,[zh,en]] of Object.entries(labels)){assert.equal(words.zh[k],zh);assert.equal(words.en[k],en)}
-for(const [k,zh,en] of [['custom','自定义','Custom'],['customUnset','未设置','Not set'],['customHint','先调好转速，再长按这里保存','Set a speed first, then press and hold here to save'],['customOff','先开启风扇并调好转速','Turn the fan on and set a speed first'],['customSaved','已存为自定义','Saved as custom']]){assert.equal(words.zh[k],zh);assert.equal(words.en[k],en)}
+for(const [k,zh,en] of [['custom','自定义','Custom'],['customUnset','未设置','Not set'],['customHint','先调好转速，再长按这里保存','Set a speed, then touch and hold here to save it.'],['customOff','先开启风扇并调好转速','Turn on the fan and set its speed first.'],['customSaved','已存为自定义','Saved as custom']]){assert.equal(words.zh[k],zh);assert.equal(words.en[k],en)}
 assert.equal(words.zh.pctNote,'百分比说明：控制和曲线里的百分比是换算后的档位，0% 关，1% 对应风扇最低稳转档，100% 满速；校准结果里的百分比是实际输出给风扇的 PWM 占空比。');
 assert.equal(words.en.pctNote,'About percentages: percentages in control and curves are a scale — 0% is off, 1% is the fan’s lowest stable speed, 100% is full speed. Percentages in calibration results are the actual PWM duty sent to the fan.');
 for(const k of ['stop','start_search','minimum_search','stop_timeout','cannot_start','unstable_or_missing_rpm','inconsistent_table','feedback_lost','temperature_lost','measuredStart','belowMin','start'])assert.equal(W[k],undefined,k);
 assert.match(calibrationText({calibrating:true,cal_stage:'verify',output:23,cal_wait:2}),/复核最低档/);
 const failure={cal_error:'no_rpm',cal_failed_stage:'signal',cal_failed_output:100,cal_retry:1,cal_readings:[200,null,1500]};
 assert.match(calibrationText(failure),/100%.*1\\/3.*200, —, 1500/);
-lang='en';assert.match(calibrationText(failure),/Checking speed signal/);
+lang='en';assert.match(calibrationText(failure),/Checking RPM signal/);
 lang='zh';assert.equal(calibrationText({cal_error:'',config:{cal:{valid:true,minimum_measured:18,auto_raised:2}}}),'实测最低稳转输出 18% · 运行中已自动提高最低档 2%');
 lang='en';assert.equal(calibrationText({cal_error:'',config:{cal:{valid:true,minimum_measured:18,auto_raised:2}}}),'Measured lowest stable output 18% · Minimum raised automatically by 2% during use');
 assert.equal(calibrationText({cal_error:''}),'');
@@ -70,7 +70,7 @@ for required in ('id="curveErr"', 'data-a="retryCurve"', "curveSaveFail:'曲线�
 
 curve_fns = '\n'.join(
     re.search(r'function ' + name + r'\(.*?(?=\nfunction |\n\$|\nconst |\nlet )', s_web, re.S).group()
-    for name in ('send', 'loadDraft', 'pointsEqual', 'markCurveEdit', 'scheduleCurveSave', 'saveCurve', 'curveOrdered', 'curveError', 'moveNode', 'insertPoint', 'render', 'bindGraph')
+    for name in ('send', 'setting', 'loadDraft', 'pointsEqual', 'markCurveEdit', 'saveCurve', 'curveOrdered', 'curveError', 'moveNode', 'insertPoint', 'render', 'bindGraph')
 )
 hold_block = re.search(r'let hT=null.*?\nfunction hold\(.*?(?=\ndocument\.addEventListener)', s_web, re.S).group()
 actions_src = {
@@ -88,9 +88,9 @@ auto_save_script = (
     + 'const listeners={},graphEl={addEventListener:(ev,fn)=>{listeners[ev]=fn},getBoundingClientRect:()=>({left:0,top:0,width:500,height:200}),setPointerCapture:()=>{}};\n'
     + 'const $=id=>id==="graph"?graphEl:null;\n'
     + 'const t=k=>words[lang][k]||k,live=()=>online===true&&!resetRequested,valid=()=>false,cuOn=()=>false;\n'
-    + 'const busyGuard=()=>{if(!live()||state.calibrating)return true;return false};\n'
+    + 'const busyGuard=()=>{if(!live()||state.calibrating)return true;return false},hintToast=()=>busyGuard();\n'
     + 'let paints=0,curveRenders=0,toasts=[],calls=[],timers=new Map(),nextTimer=0;\n'
-    + 'const paint=()=>paints++,renderCurve=()=>curveRenders++,translate=()=>{},syncManual=()=>{},scrollTo=()=>{},toast=(m,e)=>toasts.push([m,!!e]);\n'
+    + 'const paint=()=>paints++,renderCurve=()=>curveRenders++,translate=()=>{},syncManual=()=>{},scrollTo=()=>{},ruleFlush=()=>{},toast=(m,e)=>toasts.push([m,!!e]);\n'
     + 'const origSetTimeout=setTimeout,origClearTimeout=clearTimeout;\n'
     + 'setTimeout=(fn,ms)=>{const id=++nextTimer;timers.set(id,{fn,ms});return id;};\n'
     + 'clearTimeout=id=>{timers.delete(id);};\n'
@@ -149,24 +149,33 @@ const tick=()=>new Promise(r=>origSetTimeout(r,0));
  assert.equal(calls.length,4);
  assert.equal(calls[3].config.points.length,3);
 
- // 5. Stepper fine-tuning debounces rapid taps into a single save and flushes on tab leave.
+ // 5. I-14: -/+ on a curve point sends at every click, there is no waiting time.
  ui.node=1;
  assert.equal(hold('t',1),true);stopHold();
- assert.equal(calls.length,4);assert.equal(timers.size,1);
- assert.equal(hold('t',1),true);stopHold();
- assert.equal(timers.size,1); // coalesced timer
- flushTimers();
+ assert.equal(timers.size,0);
  await commandQueue;await tick();
  assert.equal(calls.length,5);
- assert.equal(calls[4].config.points[1][0],40);
-
- // Tab switch while debounce timer is pending flushes immediately.
- assert.equal(hold('o',1),true);stopHold();
- assert.equal(timers.size,1);assert.equal(calls.length,5);
- A.go({dataset:{v:'run'}});
+ assert.equal(calls[4].config.points[1][0],39);
+ assert.equal(hold('t',1),true);stopHold();
  await commandQueue;await tick();
  assert.equal(calls.length,6);
- assert.equal(calls[5].config.points[1][1],66);
+ assert.equal(calls[5].config.points[1][0],40);
+ assert.equal(hold('o',1),true);stopHold();
+ await commandQueue;await tick();
+ assert.equal(calls.length,7);
+ assert.equal(calls[6].config.points[1][1],66);
+ // Hold-repeat on curve - / + updates draft while held and sends once on stopHold (J-1).
+ assert.equal(hold('t',1),true);assert.equal(hold('t',1),true);
+ await commandQueue;await tick();
+ assert.equal(calls.length,7);
+ stopHold();
+ await commandQueue;await tick();
+ assert.equal(calls.length,8);
+ assert.equal(calls[7].config.points[1][0],42);
+ // leaving the tab has nothing left to flush
+ A.go({dataset:{v:'run'}});
+ await commandQueue;await tick();
+ assert.equal(calls.length,8);
  ui.tab='curve';
 
  // 6. Newer edit while a save is in flight is preserved and queued for a follow-up save.

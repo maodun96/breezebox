@@ -7,7 +7,7 @@ import tempfile
 
 root = Path(__file__).parents[1]
 source = (root/'components/single_fan/single_fan.cpp').read_text()
-read_config = source.split('bool Controller::read_config(')[1].split('bool Controller::save()')[0]
+read_config = source.split('bool Controller::read_config(')[1].split('bool Controller::parse_printer(')[0]
 required = re.search(r'const char \*required\[\]\s*=\s*\{(.*?)\};', read_config, re.S)[1]
 legacy_record = {'enabled', 'automatic', 'english', 'prompt_seen', 'manual_unit',
                  'curve_unit', 'power', 'manual', 'last_pwm', 'last_rpm',
@@ -51,6 +51,7 @@ struct Controller {
  Output *power_output_=&output,*pwm_output_=&output;
  bool read_config(JsonObject obj,Settings& s,bool* migrated){s.id=obj;*migrated=obj==0;return valid[obj];}
  bool save(){++saves;core.save_fault=!save_ok;if(save_ok)core.config_fault=false;return save_ok;}
+ void load_printer(){}
  void setup();
 };
 '''
@@ -85,7 +86,7 @@ arduino = list((root/'.esphome').rglob('*/src/ArduinoJson.h'))
 if arduino:
     header = arduino[0].parent
     config_json = source.split('void Controller::config_json(')[1].split('bool Controller::read_config(')[0]
-    read_impl = source.split('bool Controller::read_config(')[1].split('bool Controller::save()')[0]
+    read_impl = source.split('bool Controller::read_config(')[1].split('bool Controller::parse_printer(')[0]
     offset_impl = source.split('  if (op == "sensor_offset") {')[1].split('  if (op == "auto") {')[0]
     finish_impl = source.split('void Controller::finish_command()')[1].split('bool Controller::canHandle', 1)[0]
     assert 'this->defer([this, job, payload, post]' in source and 'finish_command();' in source

@@ -18,7 +18,7 @@ from datetime import datetime, timezone
 
 ROOT = Path(__file__).resolve().parent
 VERSION = '2026.10.1'
-FIRMWARE_VERSION = re.search(r'    version: ([0-9.]+)', (ROOT/'config.yaml').read_text())[1]
+FIRMWARE_VERSION = re.search(r'    version: ([^\s#]+)', (ROOT/'config.yaml').read_text())[1]
 
 def run(args, **kwargs):
     subprocess.run([str(x) for x in args], check=True, cwd=ROOT, **kwargs)
@@ -71,9 +71,12 @@ def check():
         run([binary])
         run([os.environ.get("CXX", "clang++"), "-std=c++17", "-Wall", "-Wextra", "-Werror", "-fsanitize=address,undefined", ROOT/"tests/improv_test.cpp", "-o", Path(tmp)/"improv-check"])
         run([Path(tmp)/"improv-check"])
+        run([os.environ.get("CXX", "clang++"), "-std=c++17", "-Wall", "-Wextra", "-Werror", "-fsanitize=address,undefined", ROOT/"tests/printer_test.cpp", "-o", Path(tmp)/"printer-check"])
+        run([Path(tmp)/"printer-check"])
         run([sys.executable, ROOT/'tests/provisioning_scan_test.py'])
         run([sys.executable, ROOT/'tests/captive_portal_test.py'])
         run([sys.executable, ROOT/'tests/config_boot_test.py'])
+        run([sys.executable, ROOT/'tests/printer_config_test.py'])
         page = (ROOT/'web/index.html').read_text()
         script = Path(tmp)/'web.js'
         script.write_text(page.split('<script>')[1].split('</script>')[0])

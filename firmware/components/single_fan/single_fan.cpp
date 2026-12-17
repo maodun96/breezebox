@@ -145,6 +145,7 @@ void Controller::setup() {
       found = true;
     }
   }
+  load_printer();
   const bool initialize = !found && config_storage_empty();
   core.settings = chosen;
   core.config_fault = !found && !initialize;
@@ -172,9 +173,17 @@ bool Controller::provisioning_busy() const {
 }
 void Controller::loop() {
   uint32_t now = millis();
+  // Polling is non-blocking: sockets with zero-timeout select, the MQTT client runs on its own task.
+  if (!printer_started_ && booted_ && wifi::global_wifi_component->is_connected()) {
+    printer_started_ = true;
+    printer_.apply(printer_cfg_, now);
+  }
+  if (printer_started_ || printer_.probing()) printer_.poll(now);
   if (uint32_t(now - last_tick_) >= 50) {
     last_tick_ = now;
     hub.update(now);
+    core.scene.has_printer = printer_cfg_.kind != fan_printer::Kind::NONE;
+    core.scene.status = printer_.status();
     core.tick(now);
     if (core.calibration_pending_save) {
       core.calibration_save_result(save());
@@ -508,6 +517,183 @@ bool Controller::read_config(JsonObject o, Settings &s, bool *migrated) {
   }
   return ::fan_core::valid_settings(s);
 }
+bool Controller::parse_printer(JsonObject o, fan_printer::PrinterConfig &out, bool allow_no_code) {
+  using namespace fan_printer;
+  out = PrinterConfig{};
+  if (!o["kind"].is<const char *>() || !o["ip"].is<const char *>() || !valid_ipv4(o["ip"].as<const char *>())) return false;
+  const std::string kind = o["kind"].as<std::string>();
+  out.ip = o["ip"].as<std::string>();
+  if (kind == "http") {
+    if (!o["port"].is<int>() || o["port"].as<int>() < 1 || o["port"].as<int>() > 65535 || !o["fans"].is<JsonArray>()) return false;
+    out.kind = Kind::HTTP;
+    out.port = o["port"].as<int>();
+    auto fans = o["fans"].as<JsonArray>();
+    if (fans.size() < 1 || fans.size() > MAX_FANS) return false;
+    for (JsonVariant f : fans) {
+      if (!f.is<const char *>() || !*f.as<const char *>() || std::strlen(f.as<const char *>()) > FAN_NAME_MAX) return false;
+      out.fans.push_back(f.as<std::string>());
+    }
+    return true;
+  }
+  if (kind == "mqtt") {
+    // A missing code is only meaningful for printer_set on the printer already saved (checked in set_printer).
+    const bool no_code = allow_no_code && o["code"].isNull();
+    if (!o["serial"].is<const char *>() || !valid_serial(o["serial"].as<const char *>()) ||
+        (!no_code && (!o["code"].is<const char *>() || !valid_code(o["code"].as<const char *>()))))
+      return false;
+    out.kind = Kind::MQTT;
+    out.port = MQTT_PORT;
+    out.serial = o["serial"].as<std::string>();
+    if (!no_code) out.code = o["code"].as<std::string>();
+    return true;
+  }
+  return false;
+}
+bool Controller::parse_rule(JsonObject o, fan_printer::PrintRule &out) {
+  if (!o["during"].is<const char *>() || !o["offset"].is<int>() || !o["during_pct"].is<int>() || !o["after_pct"].is<int>() ||
+      !o["after_min"].is<int>())
+    return false;
+  const std::string during = o["during"].as<std::string>();
+  if (during != "follow" && during != "fixed") return false;
+  out = {during == "follow", o["offset"].as<int>(), o["during_pct"].as<int>(), o["after_pct"].as<int>(), o["after_min"].as<int>()};
+  return fan_printer::valid_rule(out);
+}
+// store = true writes the saved record (access code included); false writes the /control view (has_code only).
+void Controller::print_config_json(JsonObject o, bool store) {
+  o["usage"] = core.scene.usage;
+  if (printer_cfg_.kind == fan_printer::Kind::NONE)
+    o["printer"] = nullptr;
+  else {
+    auto p = o["printer"].to<JsonObject>();
+    p["kind"] = printer_cfg_.kind == fan_printer::Kind::HTTP ? "http" : "mqtt";
+    p["ip"] = printer_cfg_.ip;
+    p["port"] = printer_cfg_.port;
+    auto fans = p["fans"].to<JsonArray>();
+    for (const auto &f : printer_cfg_.fans) fans.add(f);
+    p["serial"] = printer_cfg_.serial;
+    if (store)
+      p["code"] = printer_cfg_.code;
+    else
+      p["has_code"] = !printer_cfg_.code.empty();
+  }
+  const auto &r = core.scene.rule;
+  auto rule = o["print_rule"].to<JsonObject>();
+  rule["during"] = r.follow ? "follow" : "fixed";
+  rule["offset"] = r.offset;
+  rule["during_pct"] = r.during_pct;
+  rule["after_pct"] = r.after_pct;
+  rule["after_min"] = r.after_min;
+}
+void Controller::load_printer() {
+  static constexpr uint32_t PRINTER_KEY = CONFIG_KEY + 16;  // 1.5.0 never reads these keys
+  bool found = false;
+  for (unsigned i = 0; i < 2; i++) {
+    printer_slots_[i] = global_preferences->make_preference<PrinterRecord>(PRINTER_KEY + i, true);
+    PrinterRecord record{};
+    if (!printer_slots_[i].load(&record) || record.json[sizeof(record.json) - 1] != 0) continue;
+    unsigned usage = 0;
+    fan_printer::PrinterConfig cfg;
+    fan_printer::PrintRule rule;
+    const bool valid = json::parse_json(std::string(record.json), [&](JsonObject o) {
+      if (!o["usage"].is<int>() || o["usage"].as<int>() < 0 || o["usage"].as<int>() > 1) return false;
+      usage = o["usage"].as<int>();
+      if (!o["printer"].isNull() && !parse_printer(o["printer"].as<JsonObject>(), cfg)) return false;
+      return o["print_rule"].is<JsonObject>() && parse_rule(o["print_rule"].as<JsonObject>(), rule);
+    });
+    if (valid && (!found || int32_t(record.seq - printer_seq_) > 0)) {
+      core.scene.usage = usage;
+      core.scene.rule = rule;
+      printer_cfg_ = cfg;
+      printer_seq_ = record.seq;
+      found = true;
+    }
+  }
+  core.scene.has_printer = printer_cfg_.kind != fan_printer::Kind::NONE;
+}
+bool Controller::save_printer() {
+  auto record = std::make_unique<PrinterRecord>();
+  const std::string data = json::build_json([&](JsonObject o) { print_config_json(o, true); });
+  if (data.size() >= sizeof(record->json)) return false;
+  record->seq = printer_seq_ + 1;
+  std::memcpy(record->json, data.c_str(), data.size() + 1);
+  const unsigned slot = record->seq % 2;
+  const bool queued = printer_slots_[slot].save(record.get());
+  const bool flushed = global_preferences->sync();
+  auto verify = std::make_unique<PrinterRecord>();
+  const bool ok = queued && flushed && printer_slots_[slot].load(verify.get()) && verify->seq == record->seq &&
+                  std::memcmp(verify.get(), record.get(), sizeof(PrinterRecord)) == 0;
+  if (ok) printer_seq_ = record->seq;
+  return ok;
+}
+bool Controller::set_printer(fan_printer::PrinterConfig cfg) {
+  const auto before = printer_cfg_;
+  const bool same = fan_printer::same_printer(before, cfg);
+  if (cfg.kind == fan_printer::Kind::MQTT && cfg.code.empty()) {
+    if (!same) return false;  // a new type B printer needs its access code
+    cfg.code = before.code;
+  }
+  printer_cfg_ = cfg;
+  if (!save_printer()) {
+    printer_cfg_ = before;
+    return false;
+  }
+  if (same) {  // D24: only the fan list can differ; keep the link and the "after" period
+    if (printer_started_) printer_.update_fans(cfg.fans);
+    return true;
+  }
+  core.scene.has_printer = cfg.kind != fan_printer::Kind::NONE;
+  core.scene.status = {};
+  core.scene.reset();  // a new printer is judged by its current state, with no "after" period
+  if (printer_started_) printer_.apply(cfg, millis());
+  return true;
+}
+void Controller::printer_status_json(JsonObject o) {
+  using namespace fan_printer;
+  o["supported"] = true;
+  auto kinds = o["kinds"].to<JsonArray>();
+  kinds.add("http");
+  kinds.add("mqtt");
+  const Conn conn = printer_cfg_.kind == Kind::NONE ? Conn::NONE : !printer_started_ ? Conn::CONNECTING : printer_.conn();
+  o["conn"] = conn == Conn::NONE ? "none" : conn == Conn::CONNECTING ? "connecting" : conn == Conn::ONLINE ? "online" : "offline";
+  const Err err = printer_started_ ? printer_.error() : Err::NONE;
+  o["error"] = err == Err::AUTH ? "auth" : err == Err::UNREACHABLE ? "unreachable" : err == Err::BAD_REPLY ? "bad_reply" : "";
+  o["name"] = printer_started_ ? printer_.name() : std::string();
+  const auto phase = core.scene.phase();
+  o["phase"] = phase == Phase::PRINTING ? "printing" : phase == Phase::AFTER ? "after" : "idle";
+  o["after_left_s"] = core.scene.after_left_s();
+  const auto status = printer_.status();
+  if (printer_started_ && status.progress >= 0)
+    o["progress"] = status.progress;
+  else
+    o["progress"] = nullptr;
+  if (printer_started_ && status.fan_pct >= 0)
+    o["printer_fan"] = status.fan_pct;
+  else
+    o["printer_fan"] = nullptr;
+  o["probing"] = printer_.probing();
+  o["probe_id"] = printer_.probe_id();
+  const auto &probe = printer_.probe_result();
+  if (probe.result == ProbeResult::R::NONE) {
+    o["probe"] = nullptr;
+    return;
+  }
+  static constexpr const char *names[] = {"", "http", "mqtt", "not_found", "unsupported", "no_fans"};
+  auto p = o["probe"].to<JsonObject>();
+  p["result"] = names[unsigned(probe.result)];
+  p["ip"] = probe.ip;
+  const bool known = probe.result == ProbeResult::R::HTTP || probe.result == ProbeResult::R::MQTT || probe.result == ProbeResult::R::NO_FANS;
+  p["port"] = known ? probe.port : 0;
+  p["name"] = probe.name;
+  if (probe.result == ProbeResult::R::HTTP) {
+    auto fans = p["fans"].to<JsonArray>();
+    for (const auto &f : probe.fans) {
+      auto item = fans.add<JsonObject>();
+      item["id"] = f.id;
+      item["pct"] = f.pct;
+      item["suggested"] = f.suggested;
+    }
+  }
+}
 bool Controller::save() {
   if (!::fan_core::valid_settings(core.settings)) {
     core.save_fault = true;
@@ -539,7 +725,10 @@ bool Controller::save() {
 std::string Controller::status() {
   return json::build_json([&](JsonObject o) {
     hub.status(o["ext_status"].to<JsonObject>());
-    config_json(o["config"].to<JsonObject>(), core.settings);
+    auto config = o["config"].to<JsonObject>();
+    config_json(config, core.settings);
+    print_config_json(config, false);
+    printer_status_json(o["printer_status"].to<JsonObject>());
     o["name"] = core.settings.device_name.data();
     o["name_editable"] = true;
     o["reset_pending"] = reset_pending_;
@@ -644,11 +833,42 @@ bool Controller::command(JsonObject o) {
     core.cancel();
     return true;
   }
+  if (op == "printer_set") {
+    fan_printer::PrinterConfig cfg;
+    return parse_printer(o, cfg, true) && set_printer(cfg);
+  }
+  if (op == "printer_remove") return set_printer({});
+  if (op == "print_rule") {
+    fan_printer::PrintRule rule;
+    if (!parse_rule(o, rule)) return false;
+    const auto before = core.scene.rule;
+    core.scene.rule = rule;
+    if (!save_printer()) {
+      core.scene.rule = before;
+      return false;
+    }
+    return true;
+  }
   if (op == "calibrate")
     return hub.allow_calibration() && core.start_calibration(millis(), o["auto_after"].as<bool>());
   if (core.calibrating())
     return false;
   if (op.compare(0,4,"ext_") == 0) return hub.command(op, o);
+  if (op == "usage") {
+    if (!o["value"].is<int>() || o["value"].as<int>() < 0 || o["value"].as<int>() > 1) return false;
+    const unsigned before = core.scene.usage;
+    core.scene.usage = o["value"].as<int>();
+    if (!save_printer()) {
+      core.scene.usage = before;
+      return false;
+    }
+    return true;
+  }
+  if (op == "printer_probe") {
+    if (!o["ip"].is<const char *>() || !fan_printer::valid_ipv4(o["ip"].as<const char *>())) return false;
+    printer_.probe(o["ip"].as<std::string>(), millis());
+    return true;
+  }
   if (op == "sensor_offset") {
     if (!o["temp_offset"].is<float>() || !o["humidity_offset"].is<float>()) return false;
     const float temp = o["temp_offset"].as<float>(), hum = o["humidity_offset"].as<float>();

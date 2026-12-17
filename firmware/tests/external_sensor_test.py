@@ -7,19 +7,20 @@ import tempfile
 
 root = Path(__file__).resolve().parents[1]
 page = (root / 'web/index.html').read_text()
-helpers = page[page.index('const X='):page.index('const A={')]
+helpers = page[page.index('const X='):page.index('/* ---- printer data')] + page[page.index('function prepare(id){'):page.index('function goSet')]
 spec = r'''
 const assert=require('node:assert/strict');
 const document={addEventListener:()=>{}};
 const addEventListener=()=>{};
 let lang='zh', state={temperature:24.3,humidity:50.5,config:{sensor_source:0},ext_status:{supported:true,scanning:false,binding:false,scan_id:0,scan_end_reason:'',scan_results:[]}},
- commandsPending=0,dl={external:true},online=true,html='',toasts=[],closed=0;
+ commandsPending=0,dl={external:true},online=true,html='',toasts=[],closed=0,ui={opt:{}},enabledShown=()=>state.config.enabled,autoShown=()=>state.config.automatic,printerOn=()=>false,extOK=()=>state?.ext_status?.supported===true;
 const live=()=>online,esc=String,t=k=>k,ic=()=>'',opt=(l,a,b,v,s)=>l+s,
  bn=(k,i,b,s)=>k+':'+b+s,toast=(m,e,d)=>toasts.push([m,e,d]),setH=(_,s)=>html=s,
  $=()=>({querySelectorAll:()=>[]}),dlg=o=>dl=o,closeDlg=()=>{dl=null;closed++;},
  send=()=>Promise.resolve(true);
 '''
 checks = r'''
+const renderExt=()=>{html=extBody()},openExt=()=>{prepare('src');renderExt()};
 assert.equal(extRow().includes('内置传感器'),true);
 state.ext_status.supported=false;assert.equal(extRow(),'');
 state.ext_status.supported=1;assert.equal(extRow(),'');
@@ -84,6 +85,8 @@ assert(html.includes('err:外置传感器已失联超过 3 分钟')&&html.includ
 c.enabled=true;c.automatic=true;renderExt();
 assert(html.includes('自动模式已满速 100%'));
 lang='en';renderExt();assert(html.includes('Auto mode is running at 100% for safety.'));
+// 3D printer usage: the lost warning says the printer logic is not affected (spec 4.1 / settings-ia 3D printer note).
+printerOn=()=>true;renderExt();assert(html.includes('srcLostP')&&!html.includes('100% for safety'));printerOn=()=>false;
 x.state='stale';x.age_s=66;renderExt();assert(html.includes('Weak signal (66s ago)'));
 
 // Signal strength thresholds.
@@ -108,8 +111,8 @@ x.binding=true;renderExt();
 x.binding=false;x.bind_error='timeout';renderExt();
 assert(html.includes('已开启 BTHome v2 明文广播'));
 
-// Auto-close dialog when supported becomes false.
-x.supported=false;renderExt();assert.equal(closed,1);
+// The temperature-source page is empty when the firmware has no external sensor support.
+x.supported=false;assert.equal(extBody(),'');
 '''
 subprocess.run(['node','-e',spec+helpers+checks],check=True)
 hub = (root/'components/single_fan/ble_sensor_hub.cpp').read_text()

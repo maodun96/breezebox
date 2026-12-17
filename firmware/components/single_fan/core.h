@@ -1,5 +1,6 @@
 #pragma once
 #include "ble_sensor_driver.h"
+#include "printer.h"
 #include <algorithm>
 #include <array>
 #include <cmath>
@@ -216,6 +217,7 @@ inline float to_pwm(const Calibration &c, float rpm) {
 class ControllerCore {
  public:
   Settings settings{};
+  fan_printer::PrintScene scene{};  // persisted outside Settings so the 1.5.0 record stays untouched
   float temperature{NAN}, humidity{NAN}, rpm{NAN}, output{}, target{}, target_rpm{};
   float raw_temperature{NAN}, raw_humidity{NAN};
   bool temp_fault{}, rpm_fault{}, config_fault{}, save_fault{};
@@ -372,6 +374,7 @@ class ControllerCore {
       calibration_pending_save = false;
   }
   void tick(uint32_t now) {
+    scene.update(now);
     if (external() ? uint32_t(now - last_temp_) > 180000 : uint32_t(now - last_temp_) >= 10000) {
       temp_fault = true;
       good_temp_ = 0;
@@ -388,13 +391,14 @@ class ControllerCore {
       reset_run();
       return;
     }
-    if (settings.automatic && !temp_fault && !std::isfinite(temperature)) {
+    const bool printer = settings.automatic && scene.usage == 1;  // replaces the curve; no lost-sensor full speed
+    if (settings.automatic && !printer && !temp_fault && !std::isfinite(temperature)) {
       output = 0;
       return;
     }
     Unit unit = settings.automatic ? Unit::PWM : settings.manual_unit;
-    target = settings.automatic ? curve(settings, temperature) : settings.manual;
-    if (settings.automatic && temp_fault) {
+    target = printer ? scene.target() : settings.automatic ? curve(settings, temperature) : settings.manual;
+    if (settings.automatic && !printer && temp_fault) {
       unit = Unit::PWM;
       target = 100;
     }

@@ -1,6 +1,7 @@
 #pragma once
 #include "core.h"
 #include "ble_sensor_hub.h"
+#include "printer_mqtt.h"
 #include "ui.h"
 #include "esphome/components/ssd1306_base/ssd1306_base.h"
 #include "esphome/components/binary_sensor/binary_sensor.h"
@@ -144,6 +145,25 @@ class Controller : public Component, public AsyncWebHandler {
   void translate();
   bool save();
   void factory_reset();
+  // 3D printer scene (docs/printer-link-spec.md). Stored in its own record so the 1.5.0 record stays as it was.
+  struct PrinterRecord {
+    uint32_t seq{};
+    char json[1024]{};
+  };
+  fan_printer::SocketFetch fetch_;
+  EspMqtt mqtt_;
+  fan_printer::PrinterManager printer_{fetch_, mqtt_};
+  fan_printer::PrinterConfig printer_cfg_;
+  ESPPreferenceObject printer_slots_[2];
+  uint32_t printer_seq_{};
+  bool printer_started_{};
+  void load_printer();
+  bool save_printer();
+  bool set_printer(fan_printer::PrinterConfig cfg);
+  void print_config_json(JsonObject obj, bool store);
+  void printer_status_json(JsonObject obj);
+  static bool parse_printer(JsonObject obj, fan_printer::PrinterConfig &out, bool allow_no_code = false);
+  static bool parse_rule(JsonObject obj, fan_printer::PrintRule &out);
   bool read_config(JsonObject obj, Settings &out, bool *migrated = nullptr);
   void config_json(JsonObject obj, const Settings &s);
   std::string status();

@@ -9,25 +9,25 @@ assert 'id="setManual"' not in page
 assert 'id="automatic"' not in page
 # Power is a single button; the dial commits one manual command when released.
 assert 'id="pwr" data-a="power"' in page
-assert "power:()=>{if(live())send({op:'enable',value:!state.config.enabled})}" in page
+assert "power:()=>{if(live())setOpt('enable',!enabledShown(),v=>({op:'enable',value:v}))}" in page
 assert 'const end=()=>{if(!dragging)return;dragging=false;applyManual()}' in page
 # Switching manual/auto never changes the power switch.
-assert 'if(a===c.automatic)return;' in page
-assert not re.search(r"op:'auto',value:a\}\)[^;]*op:'enable'", page)
+assert 'if(a===autoShown())return;' in page
+assert not re.search(r"op:'auto',value:v\}\)[^;]*op:'enable'", page)
 # A dropped connection after a sent OTA upload is reported as unconfirmed, never as success.
-assert "sent?(uploading=false,dl&&(dl.lock=false),closeDlg(true),beginReboot('unconfirmed'))" in page
+assert "sent?(uploading=false,ui.up=null,ui.file=null,beginReboot('unconfirmed'))" in page
 assert 'xhr.status===200&&/Successful/.test(xhr.responseText)' in page
 assert 'stopHold=()=>{' in page and 'if(hDirty===1)applyManual()' in page
 assert 'grid-template-columns:repeat(4,1fr)' in page and "data-a=\"custom\"" in page
 assert "custom:()=>{if(customHeld){customHeld=false;return}" in page
-assert "send({op:'manual',value:c.custom,unit:c.custom_unit})" in page
-assert "send({op:'custom',value:save?manual.value:0,unit:save?effUnit():0})" in page
+assert "setting('manual',()=>({op:'manual',value:c.custom,unit:c.custom_unit}))" in page
+assert "setting('custom',()=>({op:'custom',value:v,unit:u}))" in page
 assert "toast(t('customHint'))" in page and "toast(t('customOff'))" in page and "toast(t(save?'customSaved':'customCleared'))" in page
 assert '},600)' in page and '.pre[data-a=custom]{-webkit-touch-callout:none;user-select:none}' in page
-assert 'customCleared:\'已清除自定义|Custom cleared\'' in page
+assert 'customCleared:\'已清除自定义|Custom setting cleared\'' in page
 hold = next(line for line in page.splitlines() if line.startswith("document.addEventListener('pointerdown',e=>{if(e.button!==0||!e.target.closest('[data-a=custom]'))"))
 subprocess.run(['node', '-e', 'const assert=require("node:assert/strict");\n' +
-    'let handler,timer,on=false,state={config:{custom:0}},manual={value:0,unit:0},calls=[],toasts=[];\n' +
+    'let handler,timer,on=false,state={config:{custom:0}},manual={value:0,unit:0},calls=[],toasts=[];const setting=(k,m)=>{assert.equal(k,"custom");return send(m())};\n' +
     'const document={addEventListener:(_,fn)=>handler=fn},setTimeout=(fn,ms)=>{assert.equal(ms,600);timer=fn},busyGuard=()=>false,enabledNow=()=>on,effUnit=()=>manual.unit,t=k=>k,toast=k=>toasts.push(k),send=c=>{calls.push(c);state.config.custom=c.value;return Promise.resolve(true)};\n' +
     'eval(' + json.dumps(hold) + ');\n' +
     '(async()=>{const press=async()=>{handler({button:0,target:{closest:()=>true}});timer();await Promise.resolve()};\n' +
@@ -43,8 +43,8 @@ assert '.dial-wrap{width:336px;height:336px;zoom:calc(clamp(220px,calc(100svh - 
 assert '--dial-unit' not in page
 assert 'function dUnit(){return state.calibrating||!valid()?0:!enabledNow()?ui.unit:manualMode()?manual.unit:ui.unit}' in page
 assert "txt=t('fanOff');sub=valid()?`<b>0</b> ${u?'RPM':'%'}${ic('swap',14)}`:t('calPending')" in page
-assert "if(!state.config.enabled){ui.unit=ui.unit?0:1;dkey='';paint();return}" in page
-assert "calPending:'待校准|Not calibrated'" in page
+assert "if(!enabledShown()){ui.unit=ui.unit?0:1;dkey='';paint();return}" in page
+assert "calPending:'待校准|Calibration needed'" in page
 assert 'offHint:' not in page
 # No prototype harness or simulation may ship in the firmware page.
 for banned in ('demoBtn', 'PROTOTYPE', 'Math.random', 'dSet(', 'simulated device'):
@@ -52,14 +52,14 @@ for banned in ('demoBtn', 'PROTOTYPE', 'Math.random', 'dSet(', 'simulated device
 # Every displayed value must come from the device; commands go through send().
 assert page.count("fetch(") == 1 and "fetch('/control'" in page
 helpers = '\n'.join(re.search(r'function ' + name + r'\(.*?(?=\nfunction |\n\$|\nconst |\n\[)', page, re.S).group()
-                    for name in ('send', 'syncManual', 'scaleToOutput', 'outputToScale', 'rpmFor', 'pwmFor', 'applyManual'))
+                    for name in ('send', 'setting', 'syncManual', 'scaleToOutput', 'outputToScale', 'rpmFor', 'pwmFor', 'applyManual'))
 helpers += '\n' + '\n'.join(re.search(r'^const ' + name + r'=.*$', page, re.M).group() for name in ('valid', 'effUnit'))
 assert 'belowMin' not in page and 'g-min' not in page
 assert 'color:var(--accent);background:color-mix(in srgb,var(--accent) 16%,transparent)' in page
 assert '.danger .ri{color:var(--danger)' in page and '--c:' not in page
 subprocess.run(['node', '-e', 'const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));\n' + helpers + r'''
 const assert=require('node:assert/strict');
-let resetRequested=false,commandEpoch=0,commandsPending=0,commandQueue=Promise.resolve(),manualRevision=1,manualDirty=true;
+let resetRequested=false,commandEpoch=0,commandsPending=0,commandQueue=Promise.resolve(),manualRevision=1,manualDirty=true;const ui={};
 const state={config:{cal:{valid:true,minimum:20,minimum_measured:18,minimum_rpm:500,maximum:100,auto_raised:0,rpm_step:2,rpm_dense:Array.from({length:51},(_,i)=>i*20),rpm:[0,200,400,600,800,1000,1200,1400,1600,1800,2000]}}};
 const manual={unit:0,value:3};
 const t=k=>k,toasts=[],toast=(m,e)=>{toasts.push([m,e])};
@@ -124,7 +124,7 @@ console.log('Toast replacement and automatic dismissal checks passed');
 reset_handler = re.search(r'async function requestFactoryReset\(\)\{.*?\n\}', page, re.S).group()
 subprocess.run(['node', '-e', reset_handler + r'''
 const assert=require('node:assert/strict');
-let online=true,state={calibrating:false,mac:'AA:BB:CC:DD:EE:FF'},commandsPending=0,resetRequested=false,commandEpoch=0;
+let online=true,state={calibrating:false,mac:'AA:BB:CC:DD:EE:FF'},commandsPending=0,resetRequested=false,commandEpoch=0,commandQueue=Promise.resolve();
 let resetNote='',paints=0,toasts=[];
 const t=k=>k,paint=()=>paints++,toast=(m,e)=>{toasts.push([m,e])};
 let confirmed=false,confirmationCount=0,calls=[];
@@ -133,11 +133,17 @@ let request=async payload=>{calls.push(payload);return {reset_pending:true}};
 (async()=>{
  await requestFactoryReset();assert.equal(calls.length,0);assert.equal(resetRequested,false); // Cancel.
  confirmed=true;
- for(const blocked of ['offline','calibration','pending']) {
-  online=blocked!=='offline';state.calibrating=blocked==='calibration';commandsPending=blocked==='pending'?1:0;
+ for(const blocked of ['offline','calibration']) {
+  online=blocked!=='offline';state.calibrating=blocked==='calibration';commandsPending=0;
   const n=confirmationCount;await requestFactoryReset();assert.equal(confirmationCount,n);assert.equal(calls.length,0);
  }
  online=true;state.calibrating=false;commandsPending=0;
+ // Rules section 5.3: a command already on its way goes first, the confirmed reset waits for it and is not dropped.
+ {let release;const order=[];commandQueue=new Promise(r=>{release=()=>{order.push('earlier command done');r()}});commandsPending=1;
+  const n=confirmationCount;const run=requestFactoryReset().then(()=>order.push('reset done'));
+  await new Promise(r=>setTimeout(r,10));assert.equal(confirmationCount,n+1);assert.equal(calls.length,0); // confirmed, but waiting
+  release();await run;commandsPending=0;assert.deepEqual(order,['earlier command done','reset done']);assert.deepEqual(calls,[{op:'factory_reset',confirm:state.mac}]);
+  calls.length=0;resetRequested=false;resetNote='';commandQueue=Promise.resolve();}
  await requestFactoryReset();assert.deepEqual(calls,[{op:'factory_reset',confirm:state.mac}]);
  assert.equal(commandsPending,0);assert.equal(resetRequested,true);assert.equal(resetNote,'resetAccepted'); // Page locks itself via resetRequested.
  await requestFactoryReset();assert.equal(calls.length,1); // No repeated submission.
@@ -158,10 +164,15 @@ assert 'if(reset_pending_)returnfalse;' in command
 banner = page.split('function banners(){')[1].split('/* ---- dial ---- */')[0]
 subprocess.run(['node','-e',r'''
 const assert=require('node:assert/strict');let html='';
-const resetRequested=false,online=true,ui={tab:'run'},state={calibrating:false,cal_error:''};
-let calibrated=false;const valid=()=>calibrated,t=x=>x,bn=(...x)=>x.join(' '),$=x=>x==='banners'?{}:null,setH=(el,h)=>{html=h};
+const resetRequested=false,online=true,ui={tab:'run'},state={calibrating:false,cal_error:'',config:{prompt_seen:false}};
+let calibrated=false,promptDismissed=false;const valid=()=>calibrated,t=x=>x,bn=(...x)=>x.join(' '),$=x=>x==='banners'?{}:null,setH=(el,h)=>{html=h},esc=x=>x,ic=()=>'',calibrationText=()=>'why';
 function banners(){''' + banner + r'''
-for(const tab of ['run','curve','cal']){ui.tab=tab;banners();assert(html.includes('calSuggest'));}
+// E4: the "calibrate first" banner is only on the status tab, can be dismissed, and carries the error text.
+banners();assert(html.includes('calSuggest'));assert(html.includes('data-v="fancal"'));
+for(const tab of ['curve','about']){ui.tab=tab;banners();assert(!html.includes('calSuggest'),tab)}
+ui.tab='run';state.config.prompt_seen=true;banners();assert(!html.includes('calSuggest'));
+state.config.prompt_seen=false;promptDismissed=true;banners();assert(!html.includes('calSuggest'));promptDismissed=false;
+state.cal_error='no_rpm';banners();assert(html.includes('why'));state.cal_error='';
 calibrated=true;banners();assert(!html.includes('calSuggest'));
-console.log('PASS calibration suggestion remains visible on calibration tab, clears when valid');
+console.log('PASS E4 calibration suggestion: status tab only, dismissible, clears when valid');
 '''],check=True)
