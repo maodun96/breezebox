@@ -14,7 +14,7 @@ state['printer_status'] = PS
 probe_due = None
 state['name']='工作室排风'
 config.update(temp_offset=0.0,humidity_offset=0,sensor_source=0,ext_sensor=None,name='工作室排风')
-state.update(ext_status=dict(supported=True,state='ok',battery_pct=76,scanning=False,binding=False,scan_id=0,scan_results=[]),raw_temperature=39.5,raw_humidity=31.0,mac='AA:BB:CC:DD:EE:FF',ssid='Home-2.4G',rssi=-58,gateway='192.168.10.1',ap_active=False)
+state.update(ext_status=dict(supported=True,state='ok',battery_pct=76,scanning=False,binding=False,scan_id=0,scan_results=[]),raw_temperature=39.5,raw_humidity=31.0,mac='A4:CF:12:79:7C:10',ssid='Home-2.4G',rssi=-58,gateway='192.168.10.1',ap_active=False)
 PROBES = {'192.168.10.245':dict(result='http',ip='192.168.10.245',port=7125,name='printer-797c',fans=[dict(id='fan_generic exhaust_fan',pct=45,suggested=True),dict(id='heater_fan chamber_fan',pct=30,suggested=True),dict(id='output_pin fan1',pct=45,suggested=False),dict(id='fan',pct=100,suggested=False)]),
           '192.168.10.246':dict(result='mqtt',ip='192.168.10.246',port=8883,name='printer-b1',fans=[]),
           '192.168.10.247':dict(result='unsupported',ip='192.168.10.247',port=0,name='',fans=[]),

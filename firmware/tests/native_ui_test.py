@@ -130,3 +130,14 @@ with tempfile.TemporaryDirectory(prefix='native-ui-check-') as tmp:
     p=Path(tmp);(p/'test.cpp').write_text(src)
     subprocess.run(['clang++','-std=c++17','-Wall','-Wextra','-Werror','-fsanitize=address,undefined','-I',str(ROOT/'components/single_fan'),str(p/'test.cpp'),'-o',str(p/'test')],check=True)
     subprocess.run([str(p/'test')],check=True)
+
+# Screen rotation 180 swaps joystick UP<->DOWN and LEFT<->RIGHT in the press callbacks and the poll loop.
+_src=(ROOT/'components/single_fan/single_fan.cpp').read_text()
+_hdr=(ROOT/'components/single_fan/single_fan.h').read_text()
+for _b in ('UP','DOWN','LEFT','RIGHT'):
+    assert 'ui_press(flip_button(fan_ui::Button::'+_b+'))' in _src
+assert 'b == B::UP ? B::DOWN : b == B::DOWN ? B::UP : b == B::LEFT ? B::RIGHT : b == B::RIGHT ? B::LEFT : b' in _hdr
+assert 'flip ? down_button_->state : up_button_->state' in _src and 'flip ? left_button_->state : right_button_->state' in _src
+assert 'screen_->set_rotation(core.settings.screen_rotation == 180 ? display::DISPLAY_ROTATION_0_DEGREES' in _hdr
+assert 'key != "english" && key != "screen_rotation"' in _src
+print('PASS screen rotation joystick mapping')

@@ -6,7 +6,7 @@ esphome:
   min_version: 2026.10.1
   project:
     name: local.single_fan
-    version: 1.6.2
+    version: 1.6.3
 esp32:
   board: esp32dev
   flash_size: 4MB
@@ -115,7 +115,7 @@ font:
   - file: fonts/NotoSansSC-Regular.otf
     id: oled_font
     size: 11
-    glyphs: '蓝牙启在识别IP单击备到松后开 !%-.0123456789:<>C°中临他保入关其准出切制动厂取可复失如存已常度异式恢成手按换接控故新方无时显有未校模正消温湿点热状界确示秒等络网置联自菜认设误请败转进连速配重错键长页风高'
+    glyphs: '()abcdefghijklmnopqrstuvwxyz微盒升级勿断电打印外蓝牙启在识别IP单击备到松后开 !%-.0123456789:<>C°中临他保入关其准出切制动厂取可复失如存已常度异式恢成手按换接控故新方无时显有未校模正消温湿点热状界确示秒等络网置联自菜认设误请败转进连速配重错键长页风高'
 display:
   - platform: ssd1306_i2c
     id: oled

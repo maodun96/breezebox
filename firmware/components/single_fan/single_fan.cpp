@@ -104,25 +104,74 @@ void Controller::log_press(fan_ui::Button b) {
 void Controller::log_click() { ESP_LOGI("joystick", "center click"); }
 void Controller::setup() {
   hub.boot(millis());
-  center_button_->add_on_state_callback([this](bool pressed) { ui_.center_state(*this, pressed, millis()); });
+  center_button_->add_on_state_callback([this](bool pressed) {
+    if (pressed && boot_anim_active_) {
+      boot_anim_active_ = false;
+      boot_anim_swallow_center_ = true;
+      ui_.last_input = millis();
+      if (screen_)
+        screen_->update();
+      return;
+    }
+    if (!pressed && boot_anim_swallow_center_) {
+      boot_anim_swallow_center_ = false;
+      return;
+    }
+    ui_.center_state(*this, pressed, millis());
+  });
   up_button_->add_on_state_callback([this](bool pressed) {
-    if (pressed)
-      ui_press(fan_ui::Button::UP);
+    if (!pressed)
+      return;
+    if (boot_anim_active_) {
+      boot_anim_active_ = false;
+      ui_.last_input = millis();
+      if (screen_)
+        screen_->update();
+      return;
+    }
+    ui_press(flip_button(fan_ui::Button::UP));
   });
   down_button_->add_on_state_callback([this](bool pressed) {
-    if (pressed)
-      ui_press(fan_ui::Button::DOWN);
+    if (!pressed)
+      return;
+    if (boot_anim_active_) {
+      boot_anim_active_ = false;
+      ui_.last_input = millis();
+      if (screen_)
+        screen_->update();
+      return;
+    }
+    ui_press(flip_button(fan_ui::Button::DOWN));
   });
   left_button_->add_on_state_callback([this](bool pressed) {
-    if (pressed)
-      ui_press(fan_ui::Button::LEFT);
+    if (!pressed)
+      return;
+    if (boot_anim_active_) {
+      boot_anim_active_ = false;
+      ui_.last_input = millis();
+      if (screen_)
+        screen_->update();
+      return;
+    }
+    ui_press(flip_button(fan_ui::Button::LEFT));
   });
   right_button_->add_on_state_callback([this](bool pressed) {
-    if (pressed)
-      ui_press(fan_ui::Button::RIGHT);
+    if (!pressed)
+      return;
+    if (boot_anim_active_) {
+      boot_anim_active_ = false;
+      ui_.last_input = millis();
+      if (screen_)
+        screen_->update();
+      return;
+    }
+    ui_press(flip_button(fan_ui::Button::RIGHT));
   });
   set_interval("ui_poll", fan_ui::POLL_MS, [this] {
-    ui_poll(center_button_->state, up_button_->state, down_button_->state, left_button_->state, right_button_->state);
+    const bool flip = core.settings.screen_rotation == 180;
+    ui_poll(center_button_->state, flip ? down_button_->state : up_button_->state,
+            flip ? up_button_->state : down_button_->state, flip ? right_button_->state : left_button_->state,
+            flip ? left_button_->state : right_button_->state);
   });
   power_output_->turn_off();
   pwm_output_->set_level(0);
@@ -150,6 +199,7 @@ void Controller::setup() {
   core.settings = chosen;
   core.config_fault = !found && !initialize;
   core.boot(millis());
+  apply_rotation();
   if (initialize)
     save();
   temperature_source_->add_on_state_callback([this](float v) { core.sample_temperature(v, millis()); });
@@ -161,7 +211,30 @@ void Controller::setup() {
   web_server_base_id_->init();
   web_server_base_id_->add_handler(this);
   booted_ = true;
+  boot_anim_active_ = true;
+  boot_anim_start_ = millis();
+  boot_anim_frame_ = 0;
+  if (screen_)
+    screen_->update();
   publish();
+}
+void Controller::ota_active(bool active) {
+  if (active) {
+    hub.ota = true;
+    hub.pause("ble_busy");
+    boot_anim_active_ = false;
+    ui_.screen_off = false;
+    ui_.swallow = false;
+    ui_.last_input = millis();
+    if (screen_) {
+      screen_->turn_on();
+      screen_->update();
+    }
+  } else {
+    hub.ota = false;
+    if (screen_)
+      screen_->update();
+  }
 }
 void Controller::on_shutdown() {
   if (booted_ && core.dirty && !core.calibrating())
@@ -173,6 +246,25 @@ bool Controller::provisioning_busy() const {
 }
 void Controller::loop() {
   uint32_t now = millis();
+  if (boot_anim_active_) {
+    if (hub.ota || core.calibrating()) {
+      boot_anim_active_ = false;
+    } else {
+      uint32_t elapsed = now - boot_anim_start_;
+      if (elapsed >= 1800) {
+        boot_anim_active_ = false;
+        if (screen_)
+          screen_->update();
+      } else {
+        int frame = int(elapsed / 200);
+        if (frame != boot_anim_frame_) {
+          boot_anim_frame_ = frame;
+          if (screen_)
+            screen_->update();
+        }
+      }
+    }
+  }
   // Polling is non-blocking: sockets with zero-timeout select, the MQTT client runs on its own task.
   if (!printer_started_ && booted_ && wifi::global_wifi_component->is_connected()) {
     printer_started_ = true;
@@ -342,6 +434,7 @@ void Controller::config_json(JsonObject o, const Settings &s) {
   o["custom_unit"] = unsigned(s.custom_unit);
   o["curve_unit"] = unsigned(s.curve_unit);
   o["power"] = unsigned(s.power);
+  o["screen_rotation"] = s.screen_rotation;
   o["manual"] = s.manual;
   o["custom"] = s.custom;
   o["last_pwm"] = s.last_pwm;
@@ -441,6 +534,11 @@ bool Controller::read_config(JsonObject o, Settings &s, bool *migrated) {
       return false;
     s.power = Power(v);
   }
+  if (!o["screen_rotation"].isNull()) {
+    if (!integer("screen_rotation", 180, v) || (v != 0 && v != 180))
+      return false;
+    s.screen_rotation = v;
+  } else if (migrated) s.screen_rotation = 0;
   if (!o["pulses"].isNull()) {
     if (!integer("pulses", 2, v) || v != 2)
       return false;
@@ -942,7 +1040,7 @@ bool Controller::command(JsonObject o) {
     // Configuration writes cannot bypass command semantics or manufacture calibration results.
     for (JsonPair pair : obj) {
       std::string key = pair.key().c_str();
-      if (key != "points" && key != "curve_unit" && key != "power" && key != "english")
+      if (key != "points" && key != "curve_unit" && key != "power" && key != "english" && key != "screen_rotation")
         return false;
     }
     Settings before = core.settings, candidate = before;
@@ -956,6 +1054,16 @@ bool Controller::command(JsonObject o) {
       core.settings = before;
       core.dirty = false;
       return false;
+    }
+    if (before.screen_rotation != candidate.screen_rotation) {
+      apply_rotation();
+      if (ui_.screen_off) {
+        screen_power(true);
+        ui_.screen_off = false;
+        ui_.swallow = false;
+      }
+      ui_.last_input = millis();
+      offset_screen_refresh_ = true;
     }
     if (before.english != candidate.english) {
       // Restart refreshes native API static entity info. Hashes are fixed by codegen.
@@ -1068,8 +1176,61 @@ void Controller::draw(unsigned page) {
   auto &d = *screen_;
   auto *f = font_;
   d.clear();
+  if (hub.ota) {
+    d.print(64, 0, f, display::TextAlign::TOP_CENTER, "升级中");
+    d.print(64, 16, f, display::TextAlign::TOP_CENTER, "请勿断电");
+    return;
+  }
   if (core.calibrating()) {
-    d.print(42, 8, f, "校准中");
+    const unsigned pct = std::min(core.progress, 100u);
+    d.printf(64, 0, f, display::TextAlign::TOP_CENTER, "校准中 %.0f%%", float(pct));
+    d.rectangle(14, 20, 100, 6);
+    const int fill = int(98 * pct / 100);
+    if (fill > 0)
+      d.filled_rectangle(15, 21, fill, 4);
+    return;
+  }
+  if (boot_anim_active_) {
+    const int frame = std::clamp(boot_anim_frame_, 0, 8);
+    static constexpr int ANGLES[9] = {0, 15, 35, 65, 105, 155, 210, 270, 335};
+    d.circle(16, 16, 9);
+    for (int i = 0; i < 3; i++) {
+      float a = (ANGLES[frame] + i * 120) * 3.14159f / 180.0f;
+      int x = 16 + int(std::lround(5.0f * std::cos(a))), y = 16 + int(std::lround(5.0f * std::sin(a)));
+      d.filled_circle(x, y, 2);
+      d.line(16, 16, x, y);
+      d.line(16 + int(std::lround(2.75f * std::cos(a + 0.55f))), 16 + int(std::lround(2.75f * std::sin(a + 0.55f))), x, y);
+      d.line(16 + int(std::lround(2.25f * std::cos(a - 0.35f))), 16 + int(std::lround(2.25f * std::sin(a - 0.35f))), x, y);
+    }
+    d.filled_circle(16, 16, 2);
+    if (frame <= 3) {
+      auto wave = [&](int start_x, int len, int base_y, float amp, float phase, bool curl) {
+        int x_min = std::max(28, start_x), x_max = std::min(126, start_x + len);
+        if (x_min > x_max)
+          return;
+        int prev_x = 0, prev_y = 0;
+        for (int x = x_min; x <= x_max; x++) {
+          int wy = base_y + int(std::lround(std::sin((x - start_x) * 0.25f + phase) * amp));
+          if (x == x_min)
+            d.line(x, wy, x, wy);
+          else
+            d.line(prev_x, prev_y, x, wy);
+          prev_x = x;
+          prev_y = wy;
+        }
+        if (curl && start_x + len < 124) {
+          d.line(prev_x, prev_y, prev_x + 1, prev_y - 1);
+          d.line(prev_x + 1, prev_y - 1, prev_x, prev_y - 2);
+        }
+      };
+      wave(32 + frame * 18, 32, 6, 1.0f, frame * 0.9f, false);
+      wave(29 + frame * 20, 42, 16, 1.5f, frame * 1.1f + 1.0f, true);
+      wave(34 + frame * 17, 30, 26, 1.0f, frame * 0.8f + 2.0f, false);
+    } else {
+      d.print(78, 2, f, display::TextAlign::TOP_CENTER, "微风盒");
+      if (frame >= 5)
+        d.printf(78, 17, f, display::TextAlign::TOP_CENTER, "v%s", ESPHOME_PROJECT_VERSION);
+    }
     return;
   }
   if (page == 5) {
@@ -1085,21 +1246,23 @@ void Controller::draw(unsigned page) {
   if (page == 0) {
     if (core.temp_fault || core.rpm_fault || core.save_fault || core.config_fault)
       d.print(7, 0, f,
-              core.temp_fault   ? "温度失联"
+              core.temp_fault   ? (core.external() ? "外置失联" : "温度失联")
               : core.rpm_fault  ? "转速异常"
               : core.save_fault ? "保存失败"
                                 : "配置错误");
     else {
+      const char *t_prefix = core.external() ? "外" : "温";
       if (std::isfinite(core.temperature))
-        d.printf(7, 0, f, "温%.0f°C", core.temperature);
+        d.printf(7, 0, f, "%s%.0f°C", t_prefix, core.temperature);
       else
-        d.print(7, 0, f, "温--°C");
+        d.printf(7, 0, f, "%s--°C", t_prefix);
       if (std::isfinite(core.humidity))
         d.printf(56, 0, f, "湿%.0f%%", core.humidity);
       else
         d.print(56, 0, f, "湿--%");
     }
-    d.print(101, 0, f, core.settings.automatic ? "自动" : "手动");
+    const bool printer_auto = core.settings.automatic && core.scene.usage == 1;
+    d.print(101, 0, f, printer_auto ? "打印" : core.settings.automatic ? "自动" : "手动");
     const int cx = 15, cy = 24;
     d.circle(cx, cy, 7);
     const int phase = core.settings.enabled ? (millis() / 200) % 3 : 0;
@@ -1124,9 +1287,10 @@ void Controller::draw(unsigned page) {
     d.filled_rectangle(71, 29, 49 * percent / 100, 2);
   } else if (page == 1) {
     if (core.settings.automatic) {
+      const bool printer_auto = core.scene.usage == 1;
       d.print(8, 0, f, "控制模式");
-      d.print(99, 0, f, "自动");
-      d.print(20, 16, f, "请到网页配置温控");
+      d.print(99, 0, f, printer_auto ? "打印" : "自动");
+      d.print(20, 16, f, printer_auto ? "请到网页配置联动" : "请到网页配置温控");
     } else {
       d.print(42, 0, f, "控制模式");
       d.print(53, 16, f, "手动");
@@ -1141,12 +1305,15 @@ void Controller::draw(unsigned page) {
                                                 : "单击开启蓝牙配网");
     if (w->is_connected())
       d.print(7, 16, f, w->get_ip_addresses()[0].str_to(ip));
-    else if (w->is_ap_active())
-      d.print(7, 16, f, w->wifi_soft_ap_ip().str_to(ip));
+    else if (w->is_ap_active()) {
+      const auto ap = w->get_ap();
+      const auto ssid = ap.get_ssid();
+      d.print(64, 16, f, display::TextAlign::TOP_CENTER, ssid.empty() ? w->wifi_soft_ap_ip().str_to(ip) : ssid.c_str());
+    }
     else
       d.print(53, 16, f, "--");
   } else if (page == 3) {
-    d.print(42, 0, f, "恢复出厂");
+    d.printf(64, 0, f, display::TextAlign::TOP_CENTER, "恢复出厂(%s)", ESPHOME_PROJECT_VERSION);
     d.print(8, 16, f, "长按中键后松开");
   }
   for (int i = 0; i < 5; i++) {

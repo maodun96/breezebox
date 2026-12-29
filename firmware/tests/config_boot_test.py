@@ -51,7 +51,7 @@ struct Controller {
  Output *power_output_=&output,*pwm_output_=&output;
  bool read_config(JsonObject obj,Settings& s,bool* migrated){s.id=obj;*migrated=obj==0;return valid[obj];}
  bool save(){++saves;core.save_fault=!save_ok;if(save_ok)core.config_fault=false;return save_ok;}
- void load_printer(){}
+ void load_printer(){} void apply_rotation(){}
  void setup();
 };
 '''
@@ -100,7 +100,7 @@ using namespace fan_core;
 struct BleSensorHub {static bool parse_config(JsonObject, ExtSensorConfig&) {return false;}};
 uint32_t millis(){return 500;}
 struct Controller {
- ControllerCore core; bool save_ok=true, offset_screen_refresh_=false;
+ ControllerCore core; bool save_ok=true, offset_screen_refresh_=false; void apply_rotation(){}
  int output_updates=0, publishes=0; float ha_temp=NAN, ha_humidity=NAN;
  struct Screen {Controller* owner; int updates=0; float temp=0, target=0; void update(){++updates;temp=owner->core.temperature;target=owner->core.target;}} screen{this}, *screen_=&screen;
  void apply_output(){++output_updates;} void publish(){++publishes;ha_temp=core.temperature;ha_humidity=core.humidity;}
@@ -155,3 +155,9 @@ int main() {
     print('PASS offset config and command: legacy records, JSON types, validation, save rollback and success')
 else:
     print('SKIP offset JSON integration: ArduinoJson headers unavailable')
+
+# Screen rotation: legacy NVS records lack the field and must default to 0; stored values are strictly 0 or 180.
+assert 'integer("screen_rotation", 180, v) || (v != 0 && v != 180)' in read_config
+assert '} else if (migrated) s.screen_rotation = 0;' in read_config
+assert '"screen_rotation"' not in required
+assert 'core.boot(millis());\n  apply_rotation();' in source

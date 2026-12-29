@@ -354,4 +354,9 @@ static void sensor_offset() {
   assert(c.settings.temp_offset == -3 && c.settings.humidity_offset == 4);
   ControllerCore wrap; wrap.sample_temperature(1, UINT32_MAX - 100); assert(wrap.raw_fresh(50));
 }
-int main(){sensor_offset();bthome_packets();external_sensor();ui_integration();scale_runtime();stall();rpm_open_loop();consecutive_calibrations();settling_calibration();dense_grid();calibration();custom_preset();std::cout<<"core tests passed\n";}
+void screen_rotation(){
+  Settings s; assert(s.screen_rotation==0 && valid_settings(s));
+  s.screen_rotation=180; assert(valid_settings(s));
+  for(uint16_t v:{uint16_t(90),uint16_t(270),uint16_t(1)}){s.screen_rotation=v; assert(!valid_settings(s));}
+}
+int main(){screen_rotation();sensor_offset();bthome_packets();external_sensor();ui_integration();scale_runtime();stall();rpm_open_loop();consecutive_calibrations();settling_calibration();dense_grid();calibration();custom_preset();std::cout<<"core tests passed\n";}

@@ -58,7 +58,7 @@ class Controller : public Component, public AsyncWebHandler {
  public:
   ControllerCore core;
   BleSensorHub hub{this};
-  void ota_active(bool active) { hub.ota = active; if (active) hub.pause("ble_busy"); }
+  void ota_active(bool active);
   bool provisioning_busy() const;
   friend class BleSensorHub;
   void setup() override;
@@ -73,6 +73,8 @@ class Controller : public Component, public AsyncWebHandler {
   void ui_click() { ui_.click(*this, millis()); }
   void ui_release() { ui_.release(*this, millis()); }
   void ui_poll(bool center, bool up, bool down, bool left, bool right) {
+    if (hub.ota)
+      ui_.last_input = millis();
     ui_.poll(*this, millis(), center, up, down, left, right);
   }
   fan_ui::Page page() const { return page_; }
@@ -85,6 +87,17 @@ class Controller : public Component, public AsyncWebHandler {
       screen_->turn_off();
   }
   void update() { screen_->update(); }
+  // Hardware is mounted at 180 degrees, so user-facing 0 deg means the display's 180 deg.
+  void apply_rotation() {
+    if (screen_)
+      screen_->set_rotation(core.settings.screen_rotation == 180 ? display::DISPLAY_ROTATION_0_DEGREES
+                                                                  : display::DISPLAY_ROTATION_180_DEGREES);
+  }
+  fan_ui::Button flip_button(fan_ui::Button b) const {
+    if (core.settings.screen_rotation != 180) return b;
+    using B = fan_ui::Button;
+    return b == B::UP ? B::DOWN : b == B::DOWN ? B::UP : b == B::LEFT ? B::RIGHT : b == B::RIGHT ? B::LEFT : b;
+  }
   void reset_timer(bool start);
   void menu_timer();
   void log_press(fan_ui::Button button);
@@ -138,6 +151,10 @@ class Controller : public Component, public AsyncWebHandler {
   unsigned last_faults_{};
   ControllerCore::Phase last_phase_{ControllerCore::Phase::IDLE};
   bool powered_{}, booted_{}, reset_pending_{}, offset_screen_refresh_{};
+  bool boot_anim_active_{};
+  bool boot_anim_swallow_center_{};
+  uint32_t boot_anim_start_{};
+  int boot_anim_frame_{-1};
   std::string last_error_;
   void publish();
   void finish_command();

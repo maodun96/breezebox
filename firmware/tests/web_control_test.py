@@ -176,3 +176,10 @@ state.cal_error='no_rpm';banners();assert(html.includes('why'));state.cal_error=
 calibrated=true;banners();assert(!html.includes('calSuggest'));
 console.log('PASS E4 calibration suggestion: status tab only, dismissible, clears when valid');
 '''],check=True)
+
+# Screen rotation: A-class option under Behavior, only when the firmware reports the field.
+assert "const rotOK=()=>state.config.screen_rotation!=null;" in page
+assert "setOpt('rot',+e.dataset.v,x=>({op:'config',config:{screen_rotation:x}}))" in page
+assert "rot:'屏幕方向|Screen Rotation'" in page and "rotNote:'旋转 180° 时，机身摇杆方向会同步反转。|At 180°, the joystick directions flip with the screen.'" in page
+assert "rotStd:'正常方向|Standard'" in page and "rotFlip:'上下倒置|Upside down'" in page
+assert "${rotOK()?blk('rot'):''}" in page and "${rotOK()?R('rot',{val:(ui.opt.rot??state.config.screen_rotation)+'°'}):''}" in page

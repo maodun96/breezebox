@@ -70,9 +70,9 @@ button:disabled,button[aria-disabled=true]{cursor:default;opacity:.4}
 .tag{font-size:11px;font-weight:700;letter-spacing:.06em;padding:3px 10px;border-radius:999px;background:var(--accent-soft);color:var(--accent);height:21px;white-space:nowrap}
 .tag.warn{background:var(--warn-soft);color:var(--warn)}.tag:empty{visibility:hidden}
 .big{display:flex;justify-content:center;align-items:center;line-height:1;height:118px}
-#num{font-size:108px;font-weight:300;letter-spacing:-.045em}
+#num{font-size:108px;font-weight:300;letter-spacing:-.02em}
 #unitLbl{font-size:24px;color:var(--muted);margin-left:4px;align-self:flex-end;margin-bottom:22px}
-.big.rpm #num{font-size:60px;font-weight:400;letter-spacing:-.03em}.big.rpm #unitLbl{font-size:17px;margin-bottom:38px}
+.big.rpm #num{font-size:60px;font-weight:400;letter-spacing:-.02em}.big.rpm #unitLbl{font-size:17px;margin-bottom:38px}
 .big.txt #num{font-size:40px;font-weight:600;letter-spacing:.02em;color:var(--muted)}
 .sub{pointer-events:auto;margin-top:4px;display:flex;align-items:center;gap:6px;font-size:13px;color:var(--muted);padding:6px 12px;border-radius:999px;background:var(--surface2);font-weight:500;font-variant-numeric:tabular-nums;white-space:nowrap}
 .sub b{font-weight:600;color:var(--ink)}.sub.warn,.sub.warn b{color:var(--warn)}.sub.warn .live{background:var(--warn)}.sub .ic{opacity:.7}
@@ -504,7 +504,7 @@ tempFault:'温度传感器失联|Temperature sensor disconnected',tempFaultS:'�
 busy:'校准中，仅可取消或关闭风扇|Calibrating: only cancel or switch off is allowed',rejected:'设备拒绝操作：请检查参数或校准状态|Command rejected: check values or calibration state',autoLocked:'自动模式由曲线调节，切到手动即可拖动|Auto mode follows the curve. Switch to manual to drag.',
 gDevice:'设备|Device',sName:'名称|Name',save:'保存|Save',nameSaving:'正在保存…|Saving…',
 language:'设备语言|Device Language',langT:'更改语言并重启？|Change language and restart?',languageHelp:'切换语言后设备会重启，以更新 HA 名称。OLED 始终中文。|Language changes restart the device to refresh HA names. OLED remains Chinese.',restart:'更改并重启|Change and Restart',
-power:'上电行为|On power-up',restore:'恢复上次状态|Restore previous state',restoreS:'恢复断电前状态|Restores state before power loss',off:'始终关闭|Always off',offS2:'保持关闭|Stays off',autoPower:'开启自动模式|Turn on automatic mode',autoPowerS:'自动按温控曲线运行|Follows the fan curve automatically',
+power:'上电行为|On power-up',rot:'屏幕方向|Screen Rotation',rotStd:'正常方向|Standard',rotFlip:'上下倒置|Upside down',rotNote:'旋转 180° 时，机身摇杆方向会同步反转。|At 180°, the joystick directions flip with the screen.',restore:'恢复上次状态|Restore previous state',restoreS:'恢复断电前状态|Restores state before power loss',off:'始终关闭|Always off',offS2:'保持关闭|Stays off',autoPower:'开启自动模式|Turn on automatic mode',autoPowerS:'自动按温控曲线运行|Follows the fan curve automatically',
 appearance:'外观|Appearance',sys:'跟随系统|System',light:'浅色|Light',dark:'深色|Dark',
 back:'返回|Back',uploadT:'上传后风扇会重启，是否继续？|The fan will restart after uploading. Continue?',uploadM:'请勿断电，不要关闭网页。|Do not disconnect power or close this page.',uploadGo:'上传并重启|Upload and Restart',version:'固件版本|Firmware',sFw:'固件更新|Firmware Update',updateHelp:'上传 OTA 固件文件，升级期间请勿断电。|Upload an OTA firmware file. Do not disconnect power during update.',chooseFile:'选择 .bin 文件|Choose a .bin file',upload:'上传升级|Upload update',uploading:'正在上传|Uploading',unconfirmed:'上传已完成，设备可能正在重启，结果尚未确认。重新连接后请核对固件版本。|Upload finished. The controller may be restarting; the result is not confirmed. Check the firmware version after it reconnects.',updated:'升级完成，设备已重启|Update complete; device restarted',
 network:'网络|Network',wifiState:'Wi-Fi 连接|Wi-Fi connection',disconnected:'未连接|Not connected',ssid:'Wi-Fi 名称|Wi-Fi name',ip:'IP 地址|IP address',wifiSignal:'信号强度|Signal',gateway:'网关|Gateway',mac:'MAC 地址|MAC address',ap:'设备热点|Device hotspot',apOn:'已开启|On',apOff:'未开启|Off',pending:'设备暂未提供|Not provided',
@@ -1064,12 +1064,13 @@ function pfInput(e){
  if(id==='pfIp'){const bad=pf.ip&&!ipOk(pf.ip);$('pfIpBox').classList.toggle('bad',!!bad);$('pfIpHelp').hidden=!!bad;$('pfIpErr').hidden=!bad}
 }
 /* ---- settings (multi-level menu) ---- */
-const TOP=['name','run','cal','fw','about','look'],PAR={scene:'run',src:'run',power:'run',fancal:'cal',offset:'cal',net:'about',lang:'about',info:'about'};
-const TT={root:'tAbout',name:'sName',run:'sRun',cal:'sCal',fw:'sFw',about:'sAbout',look:'appearance',scene:'usage',src:'srcT',power:'power',fancal:'calibration',offset:'offsetT',net:'network',lang:'language',info:'devInfo'};
-const ICO={name:'pencil',run:'run',cal:'target',fw:'download',about:'info',look:'moon',scene:'scene',src:'thermo',power:'zap',fancal:'fan',offset:'sliders',net:'wifi',lang:'globe',info:'card'};
+const TOP=['name','run','cal','fw','about','look'],PAR={scene:'run',src:'run',power:'run',rot:'run',fancal:'cal',offset:'cal',net:'about',lang:'about',info:'about'};
+const TT={root:'tAbout',name:'sName',run:'sRun',cal:'sCal',fw:'sFw',about:'sAbout',look:'appearance',scene:'usage',src:'srcT',power:'power',rot:'rot',fancal:'calibration',offset:'offsetT',net:'network',lang:'language',info:'devInfo'};
+const ICO={name:'pencil',run:'run',cal:'target',fw:'download',about:'info',look:'moon',scene:'scene',src:'thermo',power:'zap',rot:'rotate',fancal:'fan',offset:'sliders',net:'wifi',lang:'globe',info:'card'};
 const nq=matchMedia('(max-width:759px)'),narrow=()=>nq.matches;
 const extOK=()=>state?.ext_status?.supported===true;
 const POWERS=['restore','off','autoPower'];
+const rotOK=()=>state.config.screen_rotation!=null;
 function prepare(id){
  if(id==='name')ui.nameDraft=state?.name||'';
  if((id==='offset'||id==='cal')&&state&&offsetSupported(state)){[offsetUI.temp,offsetUI.hum]=offsetSaved();offsetUI.error='';offsetUI.saving=false}
@@ -1106,6 +1107,7 @@ const B={
  name:()=>({foot:t('nameIntro'),body:`<div class="field"><input id="nameIn" maxlength="20" autocomplete="off" aria-label="${t('sName')}" value="${esc(ui.nameDraft)}" ${live()&&!ui.nameSaving?'':'disabled'}><span class="cnt" id="nameCnt">${Array.from(ui.nameDraft).length}/20</span></div><button class="btn" id="nameSave" data-a="nameSave" ${narrow()?'':'style="max-width:200px" '}${nameOk()&&!ui.nameSaving?'':'disabled'}>${t(ui.nameSaving?'nameSaving':'save')}</button>`}),
  scene:()=>{const u=ui.opt.usage??PR.usage,d=!live()||(state.calibrating&&'cal');return{foot:'',pill:d===true?'':t(u?'prn':'gen'),body:lst(opt(t('gen'),!u,'usage',0,t('usageGen'),d)+opt(t('prn'),!!u,'usage',1,t('usagePrn'),d))+(u&&!PR.printer?`<div class="uhint"><div class="t">${t('usageNoPrinter')}</div><button class="lk${state.calibrating?' dimmed':''}" data-a="padd">${t('addShort')}</button></div>`:'')+`<p class="note">${t('usageGoto')} <button class="lk" data-a="go" data-v="curve">${t('toAuto')}</button></p>`}},
  power:()=>{const p=ui.opt.power??state.config.power,d=!live();return{foot:'',pill:d?'':t(POWERS[p]||'restore'),body:lst([['restore','restoreS'],['off','offS2'],['autoPower',PR.usage?'autoPowerP':'autoPowerS']].map(([k,s],i)=>opt(t(k),p===i,'setPower',i,t(s),d)).join(''))}},
+ rot:()=>{const r=ui.opt.rot??state.config.screen_rotation,d=!live()||(state.calibrating&&'cal');return{foot:t('rotNote'),pill:d===true?'':r+'°',body:lst(opt('0°',r===0,'setRot',0,t('rotStd'),d)+opt('180°',r===180,'setRot',180,t('rotFlip'),d))}},
  src:()=>{const s=srcInfo();return{foot:'',pill:live()?s.t:'',pillCls:s.w?'warn':'',body:`<div id="extBox">${extBody()}</div>`}},
  fancal:()=>({foot:state.calibrating?'':t('calStepsS'),pill:live()?calInfo().t:'',pillCls:calInfo().w?'warn':'',body:`<div class="cal2"><div id="calMain"></div><div><div id="calRes"></div></div></div><p class="note">${t('pctNote')}</p>`}),
  offset:()=>({foot:X('仅修正主板内置传感器的温湿度读数，不影响外置传感器。','Adjusts only the built-in sensor readings. External sensors are unaffected.'),pill:live()?offSum():'',body:offsetBody()}),
@@ -1128,7 +1130,7 @@ function navRows(sel){
 }
 function pane(k){
  let h=`<div class="pane-h"><h2>${t(TT[k])}</h2></div>`;
- if(k==='run')h+=`<div class="bgrid"><div class="bcol">${PR.supported?blk('scene'):''}${blk('power')}</div><div class="bcol">${extOK()?blk('src'):''}</div></div>`;
+ if(k==='run')h+=`<div class="bgrid"><div class="bcol">${PR.supported?blk('scene'):''}${blk('power')}</div><div class="bcol">${extOK()?blk('src'):''}${rotOK()?blk('rot'):''}</div></div>`;
  else if(k==='cal')h+=blk('fancal')+(offsetSupported(state)?blk('offset'):'');
  else if(k==='about')h+=`<div class="bgrid"><div class="bcol">${blk('net')}${blk('lang')}</div><div class="bcol">${blk('info')}</div></div>${blk('reset','dz')}`;
  else h+=`<div class="narrowmax">${blk(k)}</div>`;
@@ -1141,7 +1143,7 @@ function narrowRoot(){
 }
 function narrowList(id){
  const off=!live(),R=(k,o)=>srow(Object.assign({i:ICO[k],t:t(TT[k]),a:'push',v:k},o)),s=srcInfo();
- if(id==='run')return `<div class="card grp">${PR.supported?R('scene',{val:t(PR.usage?'prn':'gen')}):''}${extOK()?R('src',{val:s.t,w:s.w}):''}${R('power',{val:t(POWERS[state.config.power]||'restore')})}</div>`;
+ if(id==='run')return `<div class="card grp">${PR.supported?R('scene',{val:t(PR.usage?'prn':'gen')}):''}${extOK()?R('src',{val:s.t,w:s.w}):''}${R('power',{val:t(POWERS[state.config.power]||'restore')})}${rotOK()?R('rot',{val:(ui.opt.rot??state.config.screen_rotation)+'°'}):''}</div>`;
  if(id==='cal')return `<div class="card grp">${R('fancal',{val:calInfo().t,w:calInfo().w})}${offsetSupported(state)?R('offset',{val:offSum()}):''}</div>`;
  return `<div class="card grp">${R('net',{val:live()?esc(state.ssid||''):t('disconnected')})}${R('lang',{val:state.config.english?'English':'中文',dim:off})}${R('info')}</div><div style="height:22px"></div><div class="card grp"><button class="row red${off||state.calibrating?' dim':''}" data-a="${off?'offline':state.calibrating?'resetBusy':'reset'}"><span class="rt">${t('factoryReset')}</span></button></div><p class="note" style="margin:8px 8px 0">${t('resetHelp')}</p>`;
 }
@@ -1199,6 +1201,7 @@ const A={
  calWait:()=>{hintToast()},
  usage:e=>{if(calGuard()||+e.dataset.v===(ui.opt.usage??PR.usage))return;setOpt('usage',+e.dataset.v,v=>({op:'usage',value:v}))},
  setLang:async e=>{if(busyGuard())return;const en=e.dataset.v==='1';if(en===state.config.english)return;if(await ask(t('langT'),t('languageHelp'),t('restart')))if(await send({op:'config',config:{english:en}}))beginReboot()},
+ setRot:e=>{if(calGuard()||+e.dataset.v===(ui.opt.rot??state.config.screen_rotation))return;setOpt('rot',+e.dataset.v,x=>({op:'config',config:{screen_rotation:x}}))},
  setPower:e=>{if(busyGuard())return;const v=+e.dataset.v;if(v!==(ui.opt.power??state.config.power))setOpt('power',v,x=>({op:'config',config:{power:x}}))},
  setTheme:e=>{theme=e.dataset.v;applyTheme()},
  dismissCal:()=>{promptDismissed=true;paint();send({op:'prompt'}).then(ok=>{if(!ok){promptDismissed=false;paint()}})},

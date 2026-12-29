@@ -71,6 +71,7 @@ struct Settings {
   bool enabled{}, automatic{}, english{}, prompt_seen{}, resume_once{};
   Unit manual_unit{Unit::PWM}, custom_unit{Unit::PWM}, curve_unit{Unit::PWM};
   Power power{Power::RESTORE};
+  uint16_t screen_rotation{0};
   float manual{30}, custom{}, last_pwm{30}, last_rpm{1000};
   float temp_offset{}, humidity_offset{};
   uint8_t count{3}, pulses{2};
@@ -114,7 +115,7 @@ inline bool valid_settings(const Settings &s) {
   if (end == s.device_name.end() ||
       !valid_device_name(std::string_view(s.device_name.data(), end - s.device_name.begin())))
     return false;
-  if (s.count < 2 || s.count > 10 || s.pulses != 2 || unsigned(s.power) > 2 || unsigned(s.manual_unit) > 1 ||
+  if (s.count < 2 || s.count > 10 || s.pulses != 2 || unsigned(s.power) > 2 || (s.screen_rotation != 0 && s.screen_rotation != 180) || unsigned(s.manual_unit) > 1 ||
       unsigned(s.custom_unit) > 1 || s.curve_unit != Unit::PWM)
     return false;
   if (!finite_range(s.cal.minimum, 1, 100) || !finite_range(s.cal.minimum_measured, 0, s.cal.minimum) ||

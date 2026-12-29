@@ -94,7 +94,7 @@ def check():
         cfg = (ROOT/'config.yaml').read_text()
         glyphs = set(re.search(r"glyphs: '([^']*)'", cfg)[1])
         cpp = (ROOT/'components/single_fan/single_fan.cpp').read_text().split('void Controller::draw(')[1]
-        chars = set(re.sub(r'%[.0-9]*[fs]', '', ''.join(re.findall(r'"([^"\n]*)"', cpp))))
+        chars = set(re.sub(r'%[.0-9]*[fs]', '', ''.join(re.findall(r'"([^"\n]*)"', cpp)))) | set(FIRMWARE_VERSION)
         assert not chars-glyphs, f'Missing OLED glyphs: {chars-glyphs}'
         generated = Path(tmp)/'generated'
         run([sys.executable, '-m', 'esphome', 'compile', ROOT/'config.yaml', '--only-generate'],
